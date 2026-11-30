@@ -1,16 +1,20 @@
-# GSLP-Template-Generator
+# Iron Basics — Fitness Help
 
-An interactive Greyskull LP program builder for creating a personalized four- or six-week training log.
+A static, single-page fitness help site with three tabs:
 
-Set starting weights and increments, choose accessory work, and export a printable PDF or Excel workbook.
+- **TDEE Calculator**: BMR and maintenance calories (Mifflin-St Jeor, or Katch-McArdle when body fat is entered), calorie targets for each goal, and a macro split.
+- **Food Recs**: protein, carb, and fat sources with per-serving numbers, a sample day of eating, and nutrition habits. If you've used the calculator, your targets show here too.
+- **Lifting Program**: the Greyskull LP program builder. Set starting weights and increments, choose accessory work, and export a printable PDF or Excel workbook.
 
 ## Live Site
 
-[Open the GSLP Program Builder](https://mpbunce.github.io/GSLP-Template-Generator/)
+[Open Iron Basics](https://mpbunce.github.io/GSLP-Template-Generator/)
+
+Tabs can be linked directly: `#tdee`, `#food`, `#lifting`.
 
 ## Overview
 
-This is a standalone HTML application powered by client-side JavaScript. No installation or build step is required; open the live site to use it in a browser.
+The whole site is one HTML file that runs in the browser. There's nothing to install and no build step.
 
 ## TODO
 
