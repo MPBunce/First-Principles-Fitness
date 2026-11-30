@@ -14,7 +14,17 @@ Tabs can be linked directly: `#tdee`, `#food`, `#lifting`.
 
 ## Overview
 
-The whole site is one HTML file that runs in the browser. There's nothing to install and no build step.
+A static site that runs entirely in the browser. There's nothing to install and no build step.
+
+- `index.html`: page markup for all three tabs
+- `css/styles.css`: all styles
+- `js/tabs.js`: tab switching (`#tdee`, `#food`, `#lifting`)
+- `js/tdee.js`: TDEE and macro calculator
+- `js/gslp-builder.js`: Greyskull LP builder plus PDF and Excel export
+- `js/starting-weights.js`: suggested starting weights from bodyweight
+- `js/persist.js`: saves inputs in the browser (`localStorage`)
+
+To preview locally, serve the folder (for example `python3 -m http.server`) rather than opening the file directly, so saved inputs work.
 
 ## TODO
 
