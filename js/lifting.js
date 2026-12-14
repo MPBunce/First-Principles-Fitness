@@ -141,7 +141,9 @@
     const p = PROGRAMS[progId()], days = p.weekdays(nDays());
     const pattern = progId() === 'phraks' && nDays() === 3 ? 'Workouts alternate: A B A one week, B A B the next.' :
       p.week(0, nDays()).map((di, i) => days[i] + ' ' + p.days[di].name).join(' · ');
-    return '<b>' + p.name + '</b> · ' + days.length + ' days a week (' + days.join(', ') + ') · ' + weeks() + ' weeks. ' + pattern;
+    return '<div class="lf-sched-name">' + esc(p.name) + '</div>' +
+      '<div class="lf-sched-meta">' + days.length + ' days a week (' + days.join(', ') + ') · ' + weeks() + ' weeks</div>' +
+      '<div class="lf-sched-pattern">' + esc(pattern) + '</div>';
   }
 
   function render(){
@@ -273,7 +275,7 @@
     const status = $('lf-status');
     if (!window.XLSX){ status.textContent = 'The spreadsheet library could not be loaded. Check your connection and try again.'; return; }
     const wb = XLSX.utils.book_new(), p = PROGRAMS[progId()];
-    const about = [[p.name], [scheduleText().replace(/<[^>]+>/g, '')], [], ['Starting weights']]
+    const about = [[p.name], [scheduleText().replace(/<\/div>/g, '  ').replace(/<[^>]+>/g, '').trim()], [], ['Starting weights']]
       .concat([...usedLifts()].map(k => [LIFTS[k].name, fmtW(start(k))]))
       .concat([[], ['How to run it']])
       .concat(rulesHtml().split('<li>').slice(1).map(r => [r.replace(/<[^>]+>/g, '').replace(/&amp;/g, '&')]));
@@ -321,16 +323,21 @@
     ['Westside / Conjugate', 'Advanced', [4, 4], 'Strength', 'Max-effort and speed days with constantly rotating exercise variations. Best with good equipment and coaching.'],
     ['Arnold split', 'Advanced', [6, 6], 'Size', 'Chest and back, shoulders and arms, then legs, each twice a week. Very high volume bodybuilding training.'],
   ];
+  const GOAL_LABEL = { Strength:'Strength', Size:'Muscle size', Both:'Strength + size', General:'General fitness' };
   function renderDir(){
     const lvl = radio('lf-f-level') || '', days = radio('lf-f-days') || '', goal = radio('lf-f-goal') || '';
-    const [lo, hi] = days ? days.split('-').map(Number).concat([]).slice(0, 2) : [0, 99];
+    const [lo, hi] = days ? days.split('-').map(Number) : [0, 99];
     const rows = DIR.filter(([, l, [a, b], g]) => (!lvl || l === lvl) && (!goal || g === goal) && (!days || (b >= lo && a <= (hi || lo))));
-    $('lf-dir').innerHTML = rows.length ? rows.map(([name, l, [a, b], g, desc]) =>
-      '<div class="lf-dir-item"><div class="lf-dir-top"><b>'+esc(name)+'</b>' +
-        '<a href="https://www.google.com/search?q='+encodeURIComponent(name + ' lifting program')+'" target="_blank" rel="noopener">Search ↗</a></div>' +
-        '<div class="lf-dir-meta">'+l+' · '+(a === b ? a : a + '–' + b)+' days · '+(g === 'Size' ? 'Muscle size' : g === 'Both' ? 'Strength + size' : g === 'General' ? 'General fitness' : g)+'</div>' +
-        '<div class="lf-dir-desc">'+esc(desc)+'</div></div>').join('')
-      : '<div class="placeholder">No programs match those filters.</div>';
+    const card = ([name, , [a, b], g, desc]) =>
+      '<article class="lf-dir-item"><h4>'+esc(name)+'</h4>' +
+        '<div class="lf-dir-tags"><span>'+(a === b ? a : a + '–' + b)+' days a week</span><span>'+GOAL_LABEL[g]+'</span></div>' +
+        '<p>'+esc(desc)+'</p>' +
+        '<a class="lf-dir-link" href="https://www.google.com/search?q='+encodeURIComponent(name + ' lifting program')+'" target="_blank" rel="noopener">Look it up ↗</a></article>';
+    const groups = ['Beginner', 'Intermediate', 'Advanced'].map(l => [l, rows.filter(r => r[1] === l)]).filter(([, r]) => r.length);
+    $('lf-dir').innerHTML = groups.length ? groups.map(([l, r]) =>
+      '<section class="lf-dir-group"><h3 class="lf-dir-level">'+l+' <span>'+r.length+' program'+(r.length === 1 ? '' : 's')+'</span></h3>' +
+      '<div class="lf-dir-grid">'+r.map(card).join('')+'</div></section>').join('')
+      : '<div class="placeholder">No programs match those filters. Try setting one back to Any.</div>';
   }
 
   // ---- wiring ----
