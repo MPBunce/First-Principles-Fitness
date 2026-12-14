@@ -95,6 +95,9 @@
 
   function saveTargets(t){
     const banner = $('food-targets');
+    // Other tabs (the meal plan) size themselves from these numbers.
+    window.ibTargets = t;
+    document.dispatchEvent(new CustomEvent('ib:targets', { detail: t }));
     if (!t){
       banner.innerHTML = 'Set your numbers in the <a href="#tdee" data-goto="tdee">TDEE calculator</a> and your daily targets will show up here.';
       return;

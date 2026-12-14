@@ -3,13 +3,14 @@
   const KEY = 'ironbasics:v1';
   const TOGGLES = ['units','sex','program-mode','daily-method','upper-focus'];
   const fields = () => Array.from(document.querySelectorAll('input, select')).filter(el=>el.type !== 'button');
+  const isToggle = el => el.type === 'checkbox' || el.type === 'radio';
   const keyOf = el => el.id || Object.entries(el.dataset).map(([k,v])=>k+'='+v).join('|');
 
   function save(){
     const data = { fields:{}, toggles:{}, goal:null };
     fields().forEach(el=>{
       const k = keyOf(el); if (!k) return;
-      data.fields[k] = el.type === 'checkbox' ? el.checked : el.value;
+      data.fields[k] = isToggle(el) ? el.checked : el.value;
     });
     TOGGLES.forEach(id=>{
       const a = document.querySelector('#'+id+' button.active');
@@ -35,8 +36,8 @@
       const k = keyOf(el);
       if (!k || !(k in (data.fields||{}))) return;
       const v = data.fields[k];
-      if (el.type === 'checkbox') el.checked = !!v; else el.value = v;
-      el.dispatchEvent(new Event(el.tagName === 'SELECT' || el.type === 'checkbox' ? 'change' : 'input', { bubbles:true }));
+      if (isToggle(el)){ if (typeof v !== 'boolean') return; el.checked = v; } else el.value = v;
+      el.dispatchEvent(new Event(el.tagName === 'SELECT' || isToggle(el) ? 'change' : 'input', { bubbles:true }));
     });
     if (data.goal){
       const g = document.querySelector('#goal-list button[data-goal="'+data.goal+'"]');

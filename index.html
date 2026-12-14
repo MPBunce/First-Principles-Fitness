@@ -106,6 +106,12 @@
     </div>
     <div class="targets-banner" id="food-targets">Set your numbers in the <a href="#tdee" data-goto="tdee">TDEE calculator</a> and your daily targets will show up here.</div>
 
+    <h2 class="section-title">YOUR MEAL PLAN · 4 OPTIONS PER MEAL</h2>
+    <div class="weeks-note" id="mp-note" style="margin:0 0 12px;"></div>
+    <div class="mp-totals" id="mp-totals" aria-live="polite"></div>
+    <div id="meal-plan"></div>
+    <div class="fine" style="margin-top:12px;">Green totals are within 5% of your target. Weights are raw, dry, or as bought, before cooking. Herbs, spices, hot sauce, and non-starchy vegetables can be added freely.</div>
+
     <h2 class="section-title">PROTEIN SOURCES</h2>
     <div class="card table-scroll">
       <table class="food-table">
@@ -168,16 +174,6 @@
       <div class="chips">
         <span>Broccoli</span><span>Spinach</span><span>Bell peppers</span><span>Green beans</span><span>Zucchini</span><span>Cauliflower</span><span>Mixed greens</span><span>Cucumber</span><span>Mushrooms</span><span>Carrots</span><span>Berries</span><span>Apples</span><span>Oranges</span><span>Watermelon</span>
       </div>
-    </div>
-
-    <h2 class="section-title">SAMPLE DAY · ~2,300 KCAL · ~190 G PROTEIN</h2>
-    <div class="card">
-      <div class="meal"><div class="head">Breakfast <span>475 kcal · 27 g P</span></div><div class="items">3 eggs, 2 slices whole wheat toast, 1 banana</div></div>
-      <div class="meal"><div class="head">Lunch <span>735 kcal · 61 g P</span></div><div class="items">6 oz chicken breast, 1½ cups rice, 1 cup broccoli, 1 tbsp olive oil</div></div>
-      <div class="meal"><div class="head">Snack <span>380 kcal · 30 g P</span></div><div class="items">1 cup Greek yogurt, 1 cup berries, 1 oz almonds</div></div>
-      <div class="meal"><div class="head">Dinner <span>465 kcal · 41 g P</span></div><div class="items">6 oz lean ground beef, 1 medium potato, side salad + veggies</div></div>
-      <div class="meal"><div class="head">Evening <span>240 kcal · 32 g P</span></div><div class="items">1 scoop whey in 1 cup 2% milk</div></div>
-      <div class="weeks-note">Scale the carb and fat portions up or down to hit your own target. Keep protein about the same.</div>
     </div>
 
     <h2 class="section-title">HABITS THAT MATTER MORE THAN FOOD CHOICE</h2>
@@ -632,6 +628,7 @@
 
 <script src="js/tabs.js"></script>
 <script src="js/tdee.js"></script>
+<script src="js/meal-plan.js"></script>
 <script src="js/gslp-builder.js"></script>
 <script src="js/starting-weights.js"></script>
 <script src="js/persist.js"></script>
