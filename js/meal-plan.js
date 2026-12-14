@@ -320,7 +320,7 @@
     const t = targets();
     const { days, shopping } = plan();
     const L = [];
-    L.push('IRON BASICS: 4-DAY MEAL PLAN');
+    L.push('FIRST PRINCIPLES FITNESS: 4-DAY MEAL PLAN');
     L.push('Daily target: ' + macroLine({ kcal:t.kcal, p:t.protein, c:t.carbs, f:t.fat }) + (t.sample ? ' (sample targets)' : ''));
     if (dietSummary()) L.push('Dietary needs: ' + dietSummary());
     L.push('Weights are raw, dry, or as bought, before cooking.');
@@ -440,11 +440,11 @@
     for (let p = 1; p <= pages; p++){
       doc.setPage(p);
       doc.setFont('helvetica','normal'); doc.setFontSize(8); doc.setTextColor(...DIM);
-      doc.text('Iron Basics  ·  mpbunce.github.io/Iron-Basics  ·  Estimates only, not medical advice.', M, H - 28);
+      doc.text('First Principles Fitness  ·  mpbunce.github.io/First-Principles-Fitness  ·  Estimates only, not medical advice.', M, H - 28);
       doc.text('Page ' + p + ' of ' + pages, W - M, H - 28, { align:'right' });
     }
 
-    doc.save('iron-basics-4-day-meal-plan.pdf');
+    doc.save('first-principles-fitness-4-day-meal-plan.pdf');
     status.textContent = 'Downloaded. Check your downloads folder.';
     return doc;
   }

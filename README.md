@@ -1,4 +1,4 @@
-# Iron Basics — Fitness Help
+# First Principles Fitness
 
 A static, single-page fitness help site with three tabs:
 
@@ -8,7 +8,7 @@ A static, single-page fitness help site with three tabs:
 
 ## Live Site
 
-[Open Iron Basics](https://mpbunce.github.io/Iron-Basics/)
+[Open First Principles Fitness](https://mpbunce.github.io/First-Principles-Fitness/)
 
 Tabs can be linked directly: `#tdee`, `#food`, `#lifting`.
 
