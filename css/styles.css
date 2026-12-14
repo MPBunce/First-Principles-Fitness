@@ -659,3 +659,12 @@ input[type=number], select.field, input.field, .num-field select, .duration-cont
   .byo-unit{display:none;}
 }
 .byo-amt .u{width:26px;}
+.phase-table{width:100%;border-collapse:collapse;font-size:13px;margin-top:4px;}
+.phase-table th{font-size:10.5px;letter-spacing:.06em;color:var(--chalk-dim);text-align:left;padding:4px;border-bottom:1px solid var(--line);}
+.phase-table td{padding:5px 4px;border-bottom:1px dotted var(--line);font-variant-numeric:tabular-nums;}
+.phase-table .n{text-align:right;}
+.phase-table td.low{color:#8a4b22;font-weight:700;}
+.mp-phase-ctl{flex-basis:100%;}
+.mp-phase-ctl[hidden]{display:none;}
+.mp-phase-ctl select{max-width:100%;}
+#mp-goal-pdf[hidden]{display:none;}

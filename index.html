@@ -155,6 +155,10 @@
 
     <h2 class="section-title">YOUR MEAL PLAN</h2>
     <div class="card mp-controls" id="mp-controls" data-no-persist>
+      <div class="mp-control mp-phase-ctl" id="mp-phase-ctl" hidden>
+        <span class="mp-control-label"><label for="mp-phase">Plan to goal: phase</label></span>
+        <select class="field" id="mp-phase"></select>
+      </div>
       <div class="mp-control">
         <span class="mp-control-label" id="mp-style-lbl">Macro style</span>
         <div class="mp-pills" role="radiogroup" aria-labelledby="mp-style-lbl">
@@ -232,6 +236,7 @@
     <div class="mp-treat" id="mp-treat-card" hidden></div>
     <div class="mp-actions">
       <button type="button" id="mp-pdf" class="seg-btn">Download 4-day meal plan (PDF)</button>
+      <button type="button" id="mp-goal-pdf" class="seg-btn" hidden>Download full plan to goal (PDF)</button>
       <button type="button" id="mp-copy" class="seg-btn seg-btn-ghost">Copy plan as text</button>
       <span id="mp-pdf-status" class="weeks-note" style="margin:0;">Day 1 uses your picks. Days 2–4 rotate through the other options. Both include a shopping list.</span>
     </div>

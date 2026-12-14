@@ -131,7 +131,7 @@
   const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 
   // ---- state (saved separately from the page-wide persist script, because this DOM is rebuilt) ----
-  const state = { meals:3, snacks:1, window:'any', treat:0, refeed:false, diet:{ veg:false, pesc:false, vegan:false, df:false, gf:false, nf:false },
+  const state = { meals:3, snacks:1, window:'any', treat:0, refeed:false, phase:0, diet:{ veg:false, pesc:false, vegan:false, df:false, gf:false, nf:false },
     exclude:{ fish:false, pork:false, beef:false, poultry:false, eggs:false, soy:false }, picks:{} };
   try {
     const saved = JSON.parse(localStorage.getItem(STORE));
@@ -143,6 +143,7 @@
       Object.assign(state.exclude, saved.exclude || {});
       if ([0,10,20].includes(saved.treat)) state.treat = saved.treat;
       state.refeed = !!saved.refeed;
+      if (Number.isInteger(saved.phase) && saved.phase >= 0) state.phase = saved.phase;
       Object.assign(state.picks, saved.picks || {});
     }
   } catch(e){}
@@ -249,7 +250,7 @@
   const targetMacros = t => ({ kcal:t.kcal, p:t.protein, c: isKeto() ? (t.netCarbs || 40) : t.carbs, f:t.fat, fb:0 });
   const macroLine = m => fmt(m.kcal)+' kcal · '+fmt(m.p)+' g P · '+carbText(m)+' · '+fmt(m.f)+' g F';
   // Refeed: one day at maintenance with the extra calories mostly from carbs. Only makes sense in a deficit.
-  const refeedAvailable = () => { const t = window.ibTargets; return !!(t && t.tdee && t.tdee - t.kcal >= 100 && !isKeto()); };
+  const refeedAvailable = () => { const t = window.ibTargets ? targets() : null; return !!(t && t.tdee && t.tdee - t.kcal >= 100 && !isKeto()); };
   const refeedTargets = t => Object.assign({}, t, { kcal: t.tdee, carbs: t.carbs + (t.tdee - t.kcal) / 4, refeed: true });
   // Treat budget (80/20): a share of calories set aside for anything; meals shrink to fit, protein stays.
   function treatMacros(t){
@@ -259,7 +260,11 @@
   const mealKcal = (t, slot) => (t.kcal - treatMacros(t).kcal) * slot.share;
   const mealProtein = (t, slot) => (t.protein - treatMacros(t).p) * slot.share;
   const isKeto = () => (window.ibTargets ? window.ibTargets.style : window.ibMacroStyle) === 'keto';
-  const targets = () => window.ibTargets || (isKeto() ? SAMPLE_KETO : SAMPLE);
+  const baseTargets = () => window.ibTargets || (isKeto() ? SAMPLE_KETO : SAMPLE);
+  // Plan-to-goal phases from the calculator (each has its own calories and macros).
+  const phaseList = () => (window.ibTargets && window.ibTargets.phases) || null;
+  const phaseTargets = i => Object.assign({}, baseTargets(), phaseList()[i], { phaseIndex: i });
+  const targets = () => { const ph = phaseList(); return ph && ph[state.phase] ? phaseTargets(state.phase) : baseTargets(); };
 
   // ---- slots for the chosen meals/snacks ----
   function slots(){
@@ -297,6 +302,12 @@
     document.querySelectorAll('input[name="mp-window"]').forEach(r => { r.checked = r.value === state.window; });
     document.querySelectorAll('input[data-exclude]').forEach(c => { c.checked = !!state.exclude[c.dataset.exclude]; });
     document.querySelectorAll('input[name="mp-treat"]').forEach(r => { r.checked = Number(r.value) === state.treat; });
+    const ph = phaseList();
+    $('mp-phase-ctl').hidden = !ph; $('mp-goal-pdf').hidden = !ph;
+    if (ph){
+      if (state.phase >= ph.length) state.phase = 0;
+      $('mp-phase').innerHTML = ph.map((p, i) => '<option value="'+i+'"'+(i === state.phase ? ' selected' : '')+'>Phase '+p.phase+' · weeks '+p.fromWeek+'–'+p.toWeek+' · from '+p.startLabel+' · '+fmt(p.kcal)+' kcal</option>').join('');
+    }
     const rf = $('mp-refeed'), canRefeed = refeedAvailable();
     rf.checked = state.refeed && canRefeed; rf.disabled = !canRefeed;
     rf.closest('.mp-control').classList.toggle('is-disabled', !canRefeed);
@@ -398,7 +409,8 @@
     const notes = [];
     notes.push(t.sample
       ? 'Showing a sample 2,300 kcal day. Set your numbers in the <a href="#tdee" data-goto="tdee">TDEE calculator</a> and every portion resizes to fit them.'
-      : 'Portions are sized to your '+fmt(t.kcal)+' kcal target: '+split+'.');
+      : (t.phaseIndex != null ? '<b>Phase '+(t.phaseIndex + 1)+' of '+phaseList().length+'</b> (weeks '+t.fromWeek+'–'+t.toWeek+', from about '+t.startLabel+'). ' : '') +
+        'Portions are sized to your '+fmt(t.kcal)+' kcal target: '+split+'.');
     notes.push('Open a meal to see its options and pick one.');
     $('mp-note').innerHTML = notes.join(' ');
     const w = WINDOWS[state.window];
@@ -456,8 +468,8 @@
   }
 
   // ---- 4-day plan + shopping list (shared by the PDF and copy-as-text) ----
-  function plan(){
-    const t = targets();
+  function plan(t){
+    t = t || targets();
     const refeed = state.refeed && refeedAvailable();
     const days = [0,1,2,3].map(d => day(d, d === 3 && refeed ? refeedTargets(t) : t));
     days.refeedDay = refeed ? 3 : -1;
@@ -482,9 +494,9 @@
 
   function planText(){
     const t = targets();
-    const { days, shopping } = plan();
+    const { days, shopping } = plan(t);
     const L = [];
-    L.push('FIRST PRINCIPLES FITNESS: 4-DAY MEAL PLAN');
+    L.push('FIRST PRINCIPLES FITNESS: 4-DAY MEAL PLAN' + (t.phaseIndex != null ? ' (PHASE '+(t.phaseIndex + 1)+', WEEKS '+t.fromWeek+'-'+t.toWeek+')' : ''));
     L.push('Daily target: ' + macroLine(targetMacros(t)) + (t.sample ? ' (sample targets)' : ''));
     if (dietSummary()) L.push('Plan settings: ' + dietSummary());
     L.push('Weights are raw, dry, or as bought, before cooking.');
@@ -518,31 +530,35 @@
     status.textContent = 'Copied. Paste it into your notes or a message.';
   }
 
-  function downloadPDF(){
+  // ---- PDFs ----
+  const PDF = { W:612, H:792, M:48, INK:[47,58,44], DIM:[107,117,100], ACCENT:[94,122,76], WARM:[154,91,44], RULE:[221,213,196] };
+  const pdfMac = m => macroLine(m).replace(/ · /g, '  ·  ');
+
+  function newDoc(){
     const status = $('mp-pdf-status');
-    if (!window.jspdf){ status.textContent = 'The PDF library could not be loaded. Check your connection and try again.'; return; }
-    const { jsPDF } = window.jspdf;
-    const doc = new jsPDF({ unit:'pt', format:'letter' });
-    const W = 612, H = 792, M = 48, CW = W - M * 2;
-    const INK = [47,58,44], DIM = [107,117,100], ACCENT = [94,122,76], WARM = [154,91,44], RULE = [221,213,196];
-    const t = targets();
-    const { days, shopping } = plan();
+    if (!window.jspdf){ status.textContent = 'The PDF library could not be loaded. Check your connection and try again.'; return null; }
+    return new window.jspdf.jsPDF({ unit:'pt', format:'letter' });
+  }
+
+  // Draws one 4-day plan (days + shopping list), starting at the top of the current page.
+  function pdfPlan(doc, t, title, intro){
+    const { W, H, M, INK, DIM, ACCENT, WARM, RULE } = PDF, CW = W - M * 2;
+    const { days, shopping } = plan(t);
     let y = M;
-
     const ensure = need => { if (y + need > H - M - 20){ doc.addPage(); y = M; } };
-    const mac = m => macroLine(m).replace(/ · /g, '  ·  ');
 
-    // Title block
     doc.setFont('helvetica','bold'); doc.setFontSize(22); doc.setTextColor(...INK);
-    doc.text('4-Day Meal Plan', M, y + 14);
+    doc.text(title, M, y + 14);
     doc.setFont('helvetica','normal'); doc.setFontSize(10); doc.setTextColor(...DIM);
-    doc.text('Daily target: '+mac(targetMacros(t)).replace(/ {2}/g,' ')+(t.sample ? '  (sample targets)' : ''), M, y + 32);
-    const split = slots().map(s => Math.round(s.share * 100) + '% ' + s.name.toLowerCase()).join(', ');
-    doc.text('Weights are raw, dry, or as bought, before cooking. Split: ' + split + '.', M, y + 46);
-    let extra = 0;
-    if (dietSummary()){ doc.text('Plan settings: ' + dietSummary() + '. Always check labels for allergens.', M, y + 60); extra = 14; }
-    doc.setDrawColor(...ACCENT); doc.setLineWidth(2); doc.line(M, y + 56 + extra, W - M, y + 56 + extra);
-    y += 76 + extra;
+    const head = [];
+    if (intro) head.push(intro);
+    head.push('Daily target: '+pdfMac(targetMacros(t)).replace(/ {2}/g,' ')+(t.sample ? '  (sample targets)' : ''));
+    head.push('Weights are raw, dry, or as bought, before cooking. Split: ' + slots().map(s => Math.round(s.share * 100) + '% ' + s.name.toLowerCase()).join(', ') + '.');
+    if (dietSummary()) head.push('Plan settings: ' + dietSummary() + '. Always check labels for allergens.');
+    let hy = y + 32;
+    head.forEach(line => doc.splitTextToSize(line, CW).forEach(l => { doc.text(l, M, hy); hy += 14; }));
+    doc.setDrawColor(...ACCENT); doc.setLineWidth(2); doc.line(M, hy - 4, W - M, hy - 4);
+    y = hy + 16;
 
     days.forEach((entries, d) => {
       // Keep a whole day together when it fits on a fresh page.
@@ -552,7 +568,6 @@
       doc.setFont('helvetica','bold'); doc.setFontSize(12); doc.setTextColor(255,255,255);
       doc.text('DAY ' + (d + 1) + (d === days.refeedDay ? '  ·  REFEED DAY (maintenance calories, extra carbs)' : ''), M + 10, y + 15);
       y += 34;
-
       entries.forEach(e => {
         const { slot, recipe, s } = e;
         const lines = doc.splitTextToSize(entryDetail(e), CW - 12);
@@ -560,7 +575,7 @@
         doc.setFont('helvetica','bold'); doc.setFontSize(9); doc.setTextColor(...ACCENT);
         doc.text(slot.label.toUpperCase(), M, y);
         doc.setFont('helvetica','normal'); doc.setTextColor(...DIM);
-        doc.text(mac(s.m), W - M, y, { align:'right' });
+        doc.text(pdfMac(s.m), W - M, y, { align:'right' });
         doc.setFont('helvetica','bold'); doc.setFontSize(11.5); doc.setTextColor(...INK);
         doc.text(recipe.name, M, y + 14);
         doc.setFont('helvetica','normal'); doc.setFontSize(9.5); doc.setTextColor(...DIM);
@@ -571,14 +586,14 @@
       });
       doc.setFont('helvetica','bold'); doc.setFontSize(10); doc.setTextColor(...INK);
       doc.text('Day ' + (d + 1) + ' total', M, y + 2);
-      doc.text(mac(sumOf(entries)), W - M, y + 2, { align:'right' });
+      doc.text(pdfMac(sumOf(entries)), W - M, y + 2, { align:'right' });
       y += 30;
     });
 
-    // Shopping list for all four days, two columns
+    // Shopping list for the four days, two columns
     doc.addPage(); y = M;
     doc.setFont('helvetica','bold'); doc.setFontSize(18); doc.setTextColor(...INK);
-    doc.text('Shopping List (4 days)', M, y + 12);
+    doc.text('Shopping List (4 days)' + (t.phaseIndex != null ? ' · Phase ' + (t.phaseIndex + 1) : ''), M, y + 12);
     doc.setDrawColor(...ACCENT); doc.setLineWidth(2); doc.line(M, y + 22, W - M, y + 22);
     y += 44;
     const colW = CW / 2, startY = y;
@@ -599,18 +614,75 @@
       });
       y += 10;
     });
+  }
 
-    // Footer on every page
-    const pages = doc.getNumberOfPages();
+  function pdfFooter(doc){
+    const { W, H, M, DIM } = PDF, pages = doc.getNumberOfPages();
     for (let p = 1; p <= pages; p++){
       doc.setPage(p);
       doc.setFont('helvetica','normal'); doc.setFontSize(8); doc.setTextColor(...DIM);
       doc.text('First Principles Fitness  ·  mpbunce.github.io/First-Principles-Fitness  ·  Estimates only, not medical advice.', M, H - 28);
       doc.text('Page ' + p + ' of ' + pages, W - M, H - 28, { align:'right' });
     }
+  }
 
+  function downloadPDF(){
+    const doc = newDoc(); if (!doc) return;
+    const t = targets();
+    pdfPlan(doc, t, '4-Day Meal Plan' + (t.phaseIndex != null ? ' · Phase ' + (t.phaseIndex + 1) : ''),
+      t.phaseIndex != null ? 'Weeks ' + t.fromWeek + '–' + t.toWeek + ' of your plan to ' + window.ibTargets.goalWeight + ', starting from about ' + t.startLabel + '.' : '');
+    pdfFooter(doc);
     doc.save('first-principles-fitness-4-day-meal-plan.pdf');
-    status.textContent = 'Downloaded. Check your downloads folder.';
+    $('mp-pdf-status').textContent = 'Downloaded. Check your downloads folder.';
+    return doc;
+  }
+
+  // The whole journey: an overview page, then a 4-day menu and shopping list for every phase.
+  function downloadGoalPDF(){
+    const ph = phaseList(); if (!ph) return;
+    const doc = newDoc(); if (!doc) return;
+    const { W, M, INK, DIM, ACCENT, RULE } = PDF, CW = W - M * 2, base = window.ibTargets;
+    const last = ph[ph.length - 1], weeks = last.toWeek;
+    const when = new Date(Date.now() + weeks * 7 * 864e5).toLocaleDateString(undefined, { month:'long', year:'numeric' });
+    let y = M;
+    doc.setFont('helvetica','bold'); doc.setFontSize(24); doc.setTextColor(...INK);
+    doc.text('Your Plan to ' + base.goalWeight, M, y + 16);
+    doc.setFont('helvetica','normal'); doc.setFontSize(11); doc.setTextColor(...DIM);
+    doc.text(base.goal + ' from about ' + ph[0].startLabel + ' to ' + base.goalWeight + ' in about ' + weeks + ' weeks (around ' + when + ').', M, y + 36);
+    if (dietSummary()) doc.text('Plan settings: ' + dietSummary() + '.', M, y + 52);
+    doc.setDrawColor(...ACCENT); doc.setLineWidth(2); doc.line(M, y + 64, W - M, y + 64);
+    y += 92;
+
+    const cols = [['PHASE', M], ['WEEKS', M + 52], ['START WEIGHT', M + 120], ['CALORIES', M + 250], ['PROTEIN', M + 330], [isKeto() ? 'NET CARBS' : 'CARBS', M + 400], ['FAT', M + 470]];
+    doc.setFont('helvetica','bold'); doc.setFontSize(9); doc.setTextColor(...DIM);
+    cols.forEach(([h, x]) => doc.text(h, x, y));
+    y += 8; doc.setDrawColor(...RULE); doc.setLineWidth(0.75); doc.line(M, y, W - M, y); y += 16;
+    doc.setFont('helvetica','normal'); doc.setFontSize(11); doc.setTextColor(...INK);
+    ph.forEach(p => {
+      const vals = [String(p.phase), p.fromWeek + '–' + p.toWeek, p.startLabel, fmt(p.kcal), fmt(p.protein) + ' g',
+        (isKeto() ? (p.netCarbs || 40) : fmt(p.carbs)) + ' g', fmt(p.fat) + ' g'];
+      vals.forEach((v, i) => doc.text(v, cols[i][1], y));
+      y += 20;
+    });
+    y += 10;
+    const tips = [
+      'Weigh yourself most mornings and compare weekly averages, not single days. Water and food weight swing 1–3 lb day to day.',
+      'Each phase starts with new targets because a ' + (base.kcal < base.tdee ? 'lighter' : 'heavier') + ' body burns ' + (base.kcal < base.tdee ? 'less' : 'more') + '. Move on when the weeks are up, even if the scale is a little ahead or behind.',
+      'If your weekly average hasn\'t moved for 2 weeks, ' + (base.kcal < base.tdee ? 'drop' : 'add') + ' about 150 kcal a day and keep going.',
+      'Keep protein high and keep lifting; that is what makes the weight you ' + (base.kcal < base.tdee ? 'lose come from fat' : 'gain go to muscle') + '.',
+    ];
+    doc.setFont('helvetica','bold'); doc.setFontSize(12); doc.text('How to use this plan', M, y); y += 18;
+    doc.setFont('helvetica','normal'); doc.setFontSize(10.5);
+    tips.forEach(tip => { doc.splitTextToSize('•  ' + tip, CW).forEach(l => { doc.text(l, M, y); y += 14; }); y += 4; });
+
+    ph.forEach((p, i) => {
+      doc.addPage();
+      pdfPlan(doc, phaseTargets(i), 'Phase ' + p.phase + ': Weeks ' + p.fromWeek + '–' + p.toWeek,
+        'Starting around ' + p.startLabel + '. Rotate these 4 days for ' + (p.toWeek - p.fromWeek + 1) + ' weeks, then move to ' + (i < ph.length - 1 ? 'phase ' + (p.phase + 1) : 'maintenance at your goal weight') + '.');
+    });
+    pdfFooter(doc);
+    doc.save('first-principles-fitness-plan-to-goal.pdf');
+    $('mp-pdf-status').textContent = 'Downloaded your full plan (' + ph.length + ' phases). Check your downloads folder.';
     return doc;
   }
 
@@ -631,6 +703,8 @@
     renderControls(); save(); build();
   }));
   $('mp-pdf').addEventListener('click', downloadPDF);
+  $('mp-goal-pdf').addEventListener('click', downloadGoalPDF);
+  $('mp-phase').addEventListener('change', e => { state.phase = Number(e.target.value); save(); renderControls(); update(); });
   $('mp-copy').addEventListener('click', copyText);
   document.querySelectorAll('input[data-exclude]').forEach(c => c.addEventListener('change', () => {
     state.exclude[c.dataset.exclude] = c.checked; save(); build();
@@ -652,7 +726,7 @@
     if (isKeto() !== builtKeto) build(); else update();
   });
 
-  window.__ibMealPlan = { downloadPDF, planText, POOLS, recipeDiet, state, scaled, slots, options, day, targets };
+  window.__ibMealPlan = { downloadPDF, downloadGoalPDF, planText, POOLS, recipeDiet, state, scaled, slots, options, day, targets };
 
   renderControls();
   build();
