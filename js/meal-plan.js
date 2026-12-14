@@ -231,17 +231,32 @@
     return { items, m: macrosOf(items) };
   }
 
+  // Kitchen-friendly wording: spoons for small liquid amounts, a rough count for fruit and potatoes.
+  const SPOON_ML = ['oil', 'tamari'];
+  const half = n => { const w = Math.floor(n), h = n - w >= 0.5; return (w ? w : '') + (h ? '½' : '') || '0'; };
+  function spoons(ml){
+    if (ml < 15) return half(Math.round(ml / 5 * 2) / 2) + ' tsp';
+    return half(Math.round(ml / 15 * 2) / 2) + ' tbsp';
+  }
+  // "195 g apple (about 1)", "270 g potatoes (raw, about 1½)"
+  function nameWithCount(f, amt){
+    const n = f.piece ? Math.round(amt / f.piece * 2) / 2 : 0;
+    if (n < 0.5) return f.name;
+    return f.name.endsWith(')') ? f.name.slice(0, -1) + ', about ' + half(n) + ')' : f.name + ' (about ' + half(n) + ')';
+  }
   function itemText([key, amt]){
     const f = FOODS[key];
     if (f.u === 'each') return amt + ' ' + (amt === 1 ? f.name : (f.plural || f.name + 's'));
-    return amt + ' ' + f.u + ' ' + f.name;
+    if (f.u === 'ml' && SPOON_ML.includes(key) && amt <= 60)
+      return spoons(amt) + ' ' + (f.name.endsWith(')') ? f.name.slice(0, -1) + ', ' + amt + ' ml)' : f.name + ' (' + amt + ' ml)');
+    return amt + ' ' + f.u + ' ' + nameWithCount(f, amt);
   }
 
   function amountText(key, amt){
     const f = FOODS[key];
     if (f.u === 'each') return itemText([key, amt]);
-    const big = amt >= 1000 ? (amt / 1000).toFixed(2).replace(/0$/, '') + (f.u === 'ml' ? ' L' : ' kg') : amt.toLocaleString() + ' ' + f.u;
-    return big + ' ' + f.name;
+    if (amt < 1000) return itemText([key, amt]);
+    return (amt / 1000).toFixed(2).replace(/0$/, '') + (f.u === 'ml' ? ' L' : ' kg') + ' ' + nameWithCount(f, amt);
   }
 
   // On keto, carbs are shown as net carbs (total minus fiber), the way keto is usually counted.
@@ -431,7 +446,7 @@
     const entries = slots().map(slot => {
       const opts = options(slot);
       if (!opts.length) return null;
-      const r = opts[(pickedIndex(slot, opts) + d) % opts.length];
+      const r = opts[(pickedIndex(slot, opts) + d + (tt.rotate || 0)) % opts.length];
       return { slot, recipe: r, s: t ? scaled(r, mealKcal(tt, slot), mealProtein(tt, slot)) : current[slot.id][r.id] };
     }).filter(Boolean);
     if (state.treat){
@@ -637,6 +652,9 @@
     return doc;
   }
 
+  const weekDate = w => new Date(Date.now() + (w - 1) * 7 * 864e5).toLocaleDateString(undefined, { month:'short', day:'numeric' });
+  const phaseDates = p => weekDate(p.fromWeek) + ' – ' + new Date(Date.now() + (p.toWeek * 7 - 1) * 864e5).toLocaleDateString(undefined, { month:'short', day:'numeric' });
+
   // The whole journey: an overview page, then a 4-day menu and shopping list for every phase.
   function downloadGoalPDF(){
     const ph = phaseList(); if (!ph) return;
@@ -653,13 +671,13 @@
     doc.setDrawColor(...ACCENT); doc.setLineWidth(2); doc.line(M, y + 64, W - M, y + 64);
     y += 92;
 
-    const cols = [['PHASE', M], ['WEEKS', M + 52], ['START WEIGHT', M + 120], ['CALORIES', M + 250], ['PROTEIN', M + 330], [isKeto() ? 'NET CARBS' : 'CARBS', M + 400], ['FAT', M + 470]];
+    const cols = [['PHASE', M], ['WEEKS', M + 46], ['DATES', M + 98], ['START', M + 210], ['CALORIES', M + 268], ['PROTEIN', M + 336], [isKeto() ? 'NET CARBS' : 'CARBS', M + 400], ['FAT', M + 470]];
     doc.setFont('helvetica','bold'); doc.setFontSize(9); doc.setTextColor(...DIM);
     cols.forEach(([h, x]) => doc.text(h, x, y));
     y += 8; doc.setDrawColor(...RULE); doc.setLineWidth(0.75); doc.line(M, y, W - M, y); y += 16;
     doc.setFont('helvetica','normal'); doc.setFontSize(11); doc.setTextColor(...INK);
     ph.forEach(p => {
-      const vals = [String(p.phase), p.fromWeek + '–' + p.toWeek, p.startLabel, fmt(p.kcal), fmt(p.protein) + ' g',
+      const vals = [String(p.phase), p.fromWeek + '–' + p.toWeek, phaseDates(p), p.startLabel, fmt(p.kcal), fmt(p.protein) + ' g',
         (isKeto() ? (p.netCarbs || 40) : fmt(p.carbs)) + ' g', fmt(p.fat) + ' g'];
       vals.forEach((v, i) => doc.text(v, cols[i][1], y));
       y += 20;
@@ -667,7 +685,7 @@
     y += 10;
     const tips = [
       'Weigh yourself most mornings and compare weekly averages, not single days. Water and food weight swing 1–3 lb day to day.',
-      'Each phase starts with new targets because a ' + (base.kcal < base.tdee ? 'lighter' : 'heavier') + ' body burns ' + (base.kcal < base.tdee ? 'less' : 'more') + '. Move on when the weeks are up, even if the scale is a little ahead or behind.',
+      'Each phase has new targets and a new set of meals. Calories change because a ' + (base.kcal < base.tdee ? 'lighter' : 'heavier') + ' body burns ' + (base.kcal < base.tdee ? 'less' : 'more') + '. Move on when the weeks are up, even if the scale is a little ahead or behind.',
       'If your weekly average hasn\'t moved for 2 weeks, ' + (base.kcal < base.tdee ? 'drop' : 'add') + ' about 150 kcal a day and keep going.',
       'Keep protein high and keep lifting; that is what makes the weight you ' + (base.kcal < base.tdee ? 'lose come from fat' : 'gain go to muscle') + '.',
     ];
@@ -677,8 +695,8 @@
 
     ph.forEach((p, i) => {
       doc.addPage();
-      pdfPlan(doc, phaseTargets(i), 'Phase ' + p.phase + ': Weeks ' + p.fromWeek + '–' + p.toWeek,
-        'Starting around ' + p.startLabel + '. Rotate these 4 days for ' + (p.toWeek - p.fromWeek + 1) + ' weeks, then move to ' + (i < ph.length - 1 ? 'phase ' + (p.phase + 1) : 'maintenance at your goal weight') + '.');
+      pdfPlan(doc, Object.assign(phaseTargets(i), { rotate: i * 4 }), 'Phase ' + p.phase + ': Weeks ' + p.fromWeek + '–' + p.toWeek,
+        phaseDates(p) + ', starting around ' + p.startLabel + '. Repeat these 4 days for ' + (p.toWeek - p.fromWeek + 1) + ' weeks, then move to ' + (i < ph.length - 1 ? 'phase ' + (p.phase + 1) : 'maintenance at your goal weight') + '.');
     });
     pdfFooter(doc);
     doc.save('first-principles-fitness-plan-to-goal.pdf');
