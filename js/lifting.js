@@ -43,10 +43,10 @@
     ul: {
       name: 'Upper / Lower',
       days: [
-        { name:'Upper A', ex:[ M('bench', '3 x 5'), M('row', '3 x 5'), A('Lat pulldown or pull-ups', '3 x 8–12'), A('Lateral raise', '3 x 12–15'), A('Barbell curl', '3 x 10–12') ] },
-        { name:'Lower A', ex:[ M('squat', '3 x 5'), A('Romanian deadlift', '3 x 8–10'), A('Leg press', '3 x 10–12'), A('Standing calf raise', '3 x 12–15') ] },
-        { name:'Upper B', ex:[ M('ohp', '3 x 5'), L('bench', '3 x 8', 0.85), A('Seated cable row', '3 x 10–12'), A('Face pull', '3 x 15'), A('Triceps pressdown', '3 x 10–12') ] },
-        { name:'Lower B', ex:[ M('deadlift', '2 x 5'), L('squat', '3 x 8', 0.85), A('Leg curl', '3 x 10–12'), A('Hanging knee raise', '3 x 10–15') ] },
+        { name:'Upper A', ex:[ M('bench', '3 x 5'), M('row', '3 x 5'), A('Incline dumbbell press', '3 x 8–12'), A('Lat pulldown or pull-ups', '3 x 8–12'), A('Lateral raise', '3 x 12–15'), A('Barbell curl', '3 x 10–12') ] },
+        { name:'Lower A', ex:[ M('squat', '3 x 5'), A('Romanian deadlift', '3 x 8–10'), A('Leg press', '3 x 10–12'), A('Leg curl', '3 x 10–12'), A('Standing calf raise', '3 x 12–15'), B('Plank', '3 x 30–60 sec') ] },
+        { name:'Upper B', ex:[ M('ohp', '3 x 5'), L('bench', '3 x 8', 0.85), B('Pull-ups (or lat pulldown)', '3 x 6–10'), A('Seated cable row', '3 x 10–12'), A('Face pull', '3 x 15'), A('Triceps pressdown', '3 x 10–12') ] },
+        { name:'Lower B', ex:[ M('deadlift', '2 x 5'), L('squat', '3 x 8', 0.85), A('Bulgarian split squat', '3 x 8–12 each leg'), A('Leg curl', '3 x 10–12'), A('Seated calf raise', '3 x 12–15'), B('Hanging knee raise', '3 x 10–15') ] },
       ],
       week: () => [0, 1, 2, 3],
       weekdays: () => ['Mon', 'Tue', 'Thu', 'Fri'],

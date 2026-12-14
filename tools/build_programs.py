@@ -10,7 +10,7 @@ from programs_data import PROGRAMS  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, 'programs')
-ASSET_V = '20261213c'  # keep in step with index.html so browsers fetch fresh CSS
+ASSET_V = '20261213d'  # keep in step with index.html so browsers fetch fresh CSS
 
 GOAL_LABEL = {'Strength': 'Strength', 'Size': 'Muscle size', 'Both': 'Strength + size', 'General': 'General fitness'}
 e = lambda s: html.escape(s, quote=True)
