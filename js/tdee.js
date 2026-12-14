@@ -5,7 +5,8 @@
   const GOALS = [
     { id:'cut-hard', name:'Aggressive cut', sub:'≈ 1 lb/week loss', delta:-500, cut:true },
     { id:'cut',      name:'Cut',            sub:'≈ 0.5 lb/week loss', delta:-250, cut:true },
-    { id:'maintain', name:'Maintain',       sub:'recomp / hold weight', delta:0 },
+    { id:'recomp',   name:'Body recomp',    sub:'lose fat slowly, keep or build muscle', delta:-200, cut:true },
+    { id:'maintain', name:'Maintain',       sub:'hold your weight', delta:0 },
     { id:'lean-bulk',name:'Lean bulk',      sub:'≈ 0.25–0.5 lb/week gain', delta:250 },
     { id:'bulk',     name:'Bulk',           sub:'≈ 0.5–1 lb/week gain', delta:500 },
   ];
