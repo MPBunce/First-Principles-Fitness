@@ -554,5 +554,15 @@ input[type=number], select.field, input.field, .num-field select, .duration-cont
 .food-table th[aria-sort] button::after{content:' ▾';}
 .food-table th[aria-sort=ascending] button::after{content:' ▴';}
 .food-table td .dt{display:inline-block;margin-left:6px;font-size:10px;font-weight:700;padding:1px 6px;border-radius:999px;background:var(--sage-soft);color:var(--rust-dim);vertical-align:1px;}
-.fl-wrap{max-height:520px;overflow:auto;}
-.fl-wrap thead th{position:sticky;top:0;background:var(--panel);z-index:1;}
+.fl-wrap thead th{vertical-align:bottom;}
+@media (min-width:721px){
+  .fl-wrap{max-height:520px;overflow:auto;}
+  .fl-wrap thead th{position:sticky;top:0;background:var(--panel);z-index:1;}
+}
+@media (max-width:720px){
+  #fl-table{font-size:12.5px;}
+  #fl-table th{font-size:9.5px;letter-spacing:.02em;white-space:normal;}
+  #fl-table td, #fl-table th{padding-left:3px;padding-right:3px;}
+  #fl-table td:first-child{min-width:96px;}
+  #fl-table td .dt{display:none;}
+}

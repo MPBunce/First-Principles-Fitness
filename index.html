@@ -137,6 +137,7 @@
         </div>
       </div>
     </div>
+    <div class="mp-section">
     <div class="weeks-note" id="mp-note" style="margin:12px 0;"></div>
     <div class="mp-totals" id="mp-totals" aria-live="polite"></div>
     <div id="meal-plan" data-no-persist></div>
@@ -146,61 +147,36 @@
       <span id="mp-pdf-status" class="weeks-note" style="margin:0;">Day 1 uses your picks. Days 2–4 rotate through the other options. Both include a shopping list.</span>
     </div>
     <div class="fine" style="margin-top:12px;">Green totals are within 5% of your target. Weights are raw, dry, or as bought, before cooking. Herbs, spices, hot sauce, and non-starchy vegetables can be added freely.</div>
-
-    <h2 class="section-title">PROTEIN SOURCES</h2>
-    <div class="card table-scroll">
-      <table class="food-table">
-        <thead><tr><th>FOOD</th><th>SERVING</th><th class="n">PROTEIN</th><th class="n">KCAL</th></tr></thead>
-        <tbody>
-          <tr><td>Chicken breast</td><td>4 oz cooked</td><td class="n">35 g</td><td class="n">185</td></tr>
-          <tr><td>Lean ground beef (93/7)</td><td>4 oz raw</td><td class="n">23 g</td><td class="n">170</td></tr>
-          <tr><td>Pork tenderloin</td><td>4 oz cooked</td><td class="n">30 g</td><td class="n">160</td></tr>
-          <tr><td>Salmon</td><td>4 oz cooked</td><td class="n">25 g</td><td class="n">235</td></tr>
-          <tr><td>Shrimp</td><td>4 oz cooked</td><td class="n">27 g</td><td class="n">110</td></tr>
-          <tr><td>Canned tuna <span class="meta">in water</span></td><td>3 oz drained</td><td class="n">20 g</td><td class="n">100</td></tr>
-          <tr><td>Whole eggs</td><td>1 large</td><td class="n">6 g</td><td class="n">70</td></tr>
-          <tr><td>Egg whites</td><td>1 cup</td><td class="n">26 g</td><td class="n">125</td></tr>
-          <tr><td>Greek yogurt <span class="meta">nonfat</span></td><td>1 cup</td><td class="n">23 g</td><td class="n">130</td></tr>
-          <tr><td>Cottage cheese <span class="meta">low-fat</span></td><td>1 cup</td><td class="n">28 g</td><td class="n">180</td></tr>
-          <tr><td>Whey protein</td><td>1 scoop</td><td class="n">24 g</td><td class="n">120</td></tr>
-          <tr><td>Firm tofu</td><td>½ cup</td><td class="n">22 g</td><td class="n">180</td></tr>
-          <tr><td>Lentils</td><td>1 cup cooked</td><td class="n">18 g</td><td class="n">230</td></tr>
-        </tbody>
-      </table>
     </div>
 
-    <div class="grid2" style="margin-top:20px;">
-      <div class="card table-scroll">
-        <h3>Carbs <span class="tag">TRAINING FUEL</span></h3>
-        <table class="food-table" style="margin-top:10px;">
-          <thead><tr><th>FOOD</th><th>SERVING</th><th class="n">CARBS</th><th class="n">KCAL</th></tr></thead>
-          <tbody>
-            <tr><td>White rice</td><td>1 cup cooked</td><td class="n">45 g</td><td class="n">205</td></tr>
-            <tr><td>Oats</td><td>½ cup dry</td><td class="n">27 g</td><td class="n">150</td></tr>
-            <tr><td>Potato</td><td>1 medium</td><td class="n">37 g</td><td class="n">160</td></tr>
-            <tr><td>Sweet potato</td><td>1 medium</td><td class="n">26 g</td><td class="n">115</td></tr>
-            <tr><td>Pasta</td><td>1 cup cooked</td><td class="n">43 g</td><td class="n">220</td></tr>
-            <tr><td>Whole wheat bread</td><td>1 slice</td><td class="n">12 g</td><td class="n">80</td></tr>
-            <tr><td>Banana</td><td>1 medium</td><td class="n">27 g</td><td class="n">105</td></tr>
-            <tr><td>Black beans</td><td>1 cup cooked</td><td class="n">41 g</td><td class="n">225</td></tr>
-          </tbody>
+    <h2 class="section-title">FOOD LIST</h2>
+    <div class="card" data-no-persist>
+      <div class="fl-bar">
+        <input type="search" id="fl-search" placeholder="Search foods, e.g. chicken, oats, tofu" aria-label="Search foods">
+        <select id="fl-cat" aria-label="Category"><option value="">All categories</option></select>
+        <select id="fl-diet" aria-label="Dietary needs">
+          <option value="">Any diet</option>
+          <option value="veg">Vegetarian</option>
+          <option value="vegan">Vegan</option>
+          <option value="df">Dairy free</option>
+          <option value="gf">Gluten free</option>
+        </select>
+        <span class="fl-count" id="fl-count" aria-live="polite"></span>
+      </div>
+      <div class="table-scroll fl-wrap">
+        <table class="food-table" id="fl-table">
+          <thead><tr>
+            <th data-sort="name"><button type="button">FOOD</button></th>
+            <th class="n" data-sort="kcal"><button type="button">KCAL</button></th>
+            <th class="n" data-sort="p"><button type="button">PROTEIN (G)</button></th>
+            <th class="n" data-sort="c"><button type="button">CARBS (G)</button></th>
+            <th class="n" data-sort="f"><button type="button">FAT (G)</button></th>
+            <th class="n" data-sort="ppk" title="Grams of protein per 100 kcal"><button type="button">G P / 100 KCAL</button></th>
+          </tr></thead>
+          <tbody id="fl-body"></tbody>
         </table>
       </div>
-      <div class="card table-scroll">
-        <h3>Fats <span class="tag">EASY TO OVERDO</span></h3>
-        <table class="food-table" style="margin-top:10px;">
-          <thead><tr><th>FOOD</th><th>SERVING</th><th class="n">FAT</th><th class="n">KCAL</th></tr></thead>
-          <tbody>
-            <tr><td>Olive oil</td><td>1 tbsp</td><td class="n">14 g</td><td class="n">120</td></tr>
-            <tr><td>Butter</td><td>1 tbsp</td><td class="n">12 g</td><td class="n">100</td></tr>
-            <tr><td>Peanut butter</td><td>2 tbsp</td><td class="n">16 g</td><td class="n">190</td></tr>
-            <tr><td>Almonds</td><td>1 oz (~23)</td><td class="n">14 g</td><td class="n">165</td></tr>
-            <tr><td>Avocado</td><td>½ medium</td><td class="n">11 g</td><td class="n">120</td></tr>
-            <tr><td>Cheddar cheese</td><td>1 oz</td><td class="n">9 g</td><td class="n">115</td></tr>
-          </tbody>
-        </table>
-        <div class="weeks-note">Measure oils and nut butters. A "drizzle" is often 2–3 tablespoons, which can add 300 kcal or more without you noticing.</div>
-      </div>
+      <div class="weeks-note">Per 100 g (or 100 ml), raw, dry, or as bought, unless a single item is listed. Sort by <b>P / 100 kcal</b> to find the leanest protein sources. Measure oils and nut butters: a "drizzle" is often 2–3 tablespoons, which can add 300 kcal or more without you noticing.</div>
     </div>
 
     <h2 class="section-title">EAT FREELY</h2>
@@ -665,6 +641,7 @@
 <script src="js/tdee.js"></script>
 <script src="js/foods.js"></script>
 <script src="js/meal-plan.js"></script>
+<script src="js/food-list.js"></script>
 <script src="js/gslp-builder.js"></script>
 <script src="js/starting-weights.js"></script>
 <script src="js/persist.js"></script>

@@ -93,6 +93,24 @@
     chia:        F('chia seeds',                      'g', 486, 16.5, 42,   30.7, 'pantry'),
     honey:       F('honey',                           'g', 304, 0.3,  82,   0,    'pantry', 'h'),
     lightmayo:   F('light mayo',                      'g', 238, 0.4,  8.6,  22,   'pantry', 'e'),
+
+    // Not used in the recipes, listed in the food list only
+    beef80:      F('80% lean ground beef (raw)',      'g', 254, 17.2, 0,    20,   'protein', 'm'),
+    bacon:       F('bacon (raw)',                     'g', 417, 13,   1.4,  40,   'protein', 'm'),
+    seitan:      F('seitan',                          'g', 370, 75,   14,   1.9,  'protein', 'g'),
+    wholemilk:   F('whole milk',                      'ml', 61, 3.2,  4.8,  3.3,  'dairy', 'd'),
+    mozzarella:  F('part-skim mozzarella',            'g', 254, 24,   2.8,  16,   'dairy', 'd'),
+    brownrice:   F('brown rice (dry)',                'g', 370, 7.9,  77,   2.9,  'grains'),
+    bagel:       F('plain bagel',                     'each', 280, 11, 55,  1.7,  'grains', 'g', { plural:'plain bagels' }),
+    grapes:      F('grapes',                          'g', 69,  0.7,  18,   0.2,  'produce'),
+    carrots:     F('carrots',                         'g', 41,  0.9,  9.6,  0.2,  'produce'),
+    cauliflower: F('cauliflower',                     'g', 25,  1.9,  5,    0.3,  'produce'),
+    zucchini:    F('zucchini',                        'g', 17,  1.2,  3.1,  0.3,  'produce'),
+    mushrooms:   F('mushrooms',                       'g', 22,  3.1,  3.3,  0.3,  'produce'),
+    cucumber:    F('cucumber',                        'g', 15,  0.7,  3.6,  0.1,  'produce'),
+    walnuts:     F('walnuts',                         'g', 654, 15,   14,   65,   'pantry'),
+    cashews:     F('cashews',                         'g', 553, 18,   30,   44,   'pantry'),
+    darkchoc:    F('dark chocolate (70%)',            'g', 598, 7.8,  46,   43,   'pantry', 'd'), // many brands contain milk
   };
 
   // Diet labels for one food, from its flags.
