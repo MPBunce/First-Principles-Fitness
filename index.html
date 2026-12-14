@@ -74,7 +74,7 @@
               <option value="1.9">Extremely active — physical job + daily training</option>
             </select>
           </label>
-          <label class="full">BODY FAT % <span style="font-weight:400;letter-spacing:0;">(optional — uses Katch-McArdle if set)</span>
+          <label class="full">BODY FAT % <span style="font-weight:400;letter-spacing:0;">(optional, if set, age and sex aren't used)</span>
             <input class="field" type="number" id="t-bf" placeholder="e.g. 18" min="3" max="60" step="0.5">
           </label>
         </div>
@@ -86,8 +86,13 @@
           <div class="stat"><div class="lbl">BMR</div><div class="val" id="r-bmr">—</div></div>
           <div class="stat"><div class="lbl">TDEE (MAINTENANCE)</div><div class="val" id="r-tdee">—</div></div>
         </div>
-        <h4 style="font-size:11px;letter-spacing:.08em;color:var(--chalk-dim);margin:0 0 8px;">PICK A GOAL</h4>
+        <h4 class="mini-head">PICK A GOAL</h4>
         <div class="goal-list" id="goal-list"></div>
+        <h4 class="mini-head">MACRO STYLE</h4>
+        <div class="seg" id="macro-style" style="margin-bottom:12px;">
+          <button type="button" data-v="balanced" class="active">Balanced</button>
+          <button type="button" data-v="keto">Keto</button>
+        </div>
         <div id="macro-out"></div>
       </div>
     </div>
@@ -97,6 +102,7 @@
       <b>BMR</b> is what you'd burn lying in bed all day. It uses the Mifflin-St Jeor equation, or Katch-McArdle if you enter body fat, which is better for very lean or very heavy people.<br>
       <b>TDEE</b> = BMR × activity multiplier. Most people overestimate their activity. If you're unsure, pick one level lower.<br>
       <b>Protein</b> is set to 1 g per lb of bodyweight when cutting or recomping (to hold onto muscle) and 0.8 g/lb otherwise. <b>Fat</b> is 25% of calories. <b>Carbs</b> fill the rest and fuel your training.<br>
+      <b>Keto</b> keeps protein the same, caps carbs at about 40 g net a day (total carbs minus fiber, about 60 g total), and fills the rest with fat. It works for fat loss because it makes some people less hungry, not because of anything special about ketosis: calories still decide the result. Expect lifting performance to dip for the first 2–3 weeks while you adapt.<br>
       <b>Rate of change:</b> aim to lose about 0.5–1% of bodyweight per week, or gain about 0.25–0.5%. Faster than that usually means losing muscle or gaining extra fat.
     </div>
   </section>
@@ -112,6 +118,21 @@
     <h2 class="section-title">YOUR MEAL PLAN</h2>
     <div class="card mp-controls" id="mp-controls" data-no-persist>
       <div class="mp-control">
+        <span class="mp-control-label" id="mp-style-lbl">Macro style</span>
+        <div class="mp-pills" role="radiogroup" aria-labelledby="mp-style-lbl">
+          <label><input type="radio" class="sr-only" name="mp-style" value="balanced"><span>Balanced</span></label>
+          <label><input type="radio" class="sr-only" name="mp-style" value="keto"><span>Keto</span></label>
+        </div>
+      </div>
+      <div class="mp-control">
+        <span class="mp-control-label" id="mp-window-lbl">Eating window</span>
+        <div class="mp-pills" role="radiogroup" aria-labelledby="mp-window-lbl">
+          <label><input type="radio" class="sr-only" name="mp-window" value="any"><span>Any time</span></label>
+          <label><input type="radio" class="sr-only" name="mp-window" value="16:8"><span>16:8 fast</span></label>
+          <label><input type="radio" class="sr-only" name="mp-window" value="18:6"><span>18:6 fast</span></label>
+        </div>
+      </div>
+      <div class="mp-control" data-count-control>
         <span class="mp-control-label" id="mp-meals-lbl">Meals a day</span>
         <div class="mp-pills" role="radiogroup" aria-labelledby="mp-meals-lbl">
           <label><input type="radio" class="sr-only" name="mp-meals" value="2"><span>2</span></label>
@@ -119,7 +140,7 @@
           <label><input type="radio" class="sr-only" name="mp-meals" value="4"><span>4</span></label>
         </div>
       </div>
-      <div class="mp-control">
+      <div class="mp-control" data-count-control>
         <span class="mp-control-label" id="mp-snacks-lbl">Snacks</span>
         <div class="mp-pills" role="radiogroup" aria-labelledby="mp-snacks-lbl">
           <label><input type="radio" class="sr-only" name="mp-snacks" value="0"><span>0</span></label>
@@ -138,6 +159,7 @@
       </div>
     </div>
     <div class="mp-section">
+    <div class="mp-info" id="mp-info" hidden></div>
     <div class="weeks-note" id="mp-note" style="margin:12px 0;"></div>
     <div class="mp-totals" id="mp-totals" aria-live="polite"></div>
     <div id="meal-plan" data-no-persist></div>

@@ -3,7 +3,7 @@
 A static, single-page fitness help site with three tabs:
 
 - **TDEE Calculator**: BMR and maintenance calories (Mifflin-St Jeor, or Katch-McArdle when body fat is entered), calorie targets for each goal, and a macro split.
-- **Food Recs**: a meal planner sized to your calculator targets (2–4 meals, 0–2 snacks, vegetarian / vegan / dairy-free / gluten-free filters, several options per meal), a printable 4-day plan with a shopping list (PDF or plain text), a searchable food list, and nutrition habits.
+- **Food Recs**: a meal planner sized to your calculator targets (balanced or keto, 2–4 meals and 0–2 snacks or a 16:8 / 18:6 fasting window, vegetarian / vegan / dairy-free / gluten-free filters, collapsible meals with several options each), a printable 4-day plan with a shopping list (PDF or plain text), a searchable food list, and nutrition habits.
 - **Lifting Program**: the Greyskull LP program builder. Set starting weights and increments, choose accessory work, and export a printable PDF or Excel workbook.
 
 ## Live Site

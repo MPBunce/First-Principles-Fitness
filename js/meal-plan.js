@@ -18,6 +18,13 @@
       { id:'cottage-toast', name:'Cottage cheese toast with berries',items:[['cottage',200],['bread',2],['strawberries',120]] },
       { id:'tofu-tacos',    name:'Tofu breakfast tacos',             items:[['tofu',180],['corntortilla',3],['blackbeans',80],['salsa',50],['avocado',30]] },
       { id:'pb-toast-shake',name:'PB toast and a soy protein shake', items:[['bread',2],['pb',20],['pea',30],['soymilk',300],['banana',100]] },
+      // keto
+      { id:'k-bacon-eggs',  keto:true, name:'Bacon, eggs and avocado',           items:[['egg',3],['bacon',30],['avocado',60],['spinach',50]] },
+      { id:'k-omelette',    keto:true, name:'Spinach, mushroom and cheddar omelette', items:[['egg',3],['eggwhites',100],['cheddar',25],['spinach',60],['mushrooms',60],['butter',5]] },
+      { id:'k-tofu-scramble', keto:true, name:'Tofu scramble with avocado',     items:[['tofu',220],['avocado',60],['spinach',60],['mushrooms',60],['oil',10]] },
+      { id:'k-tempeh-avocado', keto:true, name:'Crispy tempeh and tofu with avocado', items:[['tempeh',80],['tofu',120],['avocado',60],['spinach',60],['oil',10]] },
+      { id:'k-turkey-hash', keto:true, name:'Turkey and zucchini hash with eggs', items:[['turkey93',120],['egg',2],['zucchini',150],['avocado',40],['oil',5]] },
+      { id:'k-cottage-bowl', keto:true, name:'Cottage cheese, walnuts and cucumber', items:[['cottage',250],['walnuts',25],['cucumber',100]] },
     ],
     lunch: [
       { id:'chicken-rice',  name:'Chicken, rice and broccoli',       items:[['chicken',180],['rice',85],['broccoli',150],['oil',10]] },
@@ -33,6 +40,13 @@
       { id:'tofu-wrap',     name:'Tofu and hummus wrap',             items:[['tofu',150],['tortilla',1],['hummus',40],['spinach',40],['pepper',60]] },
       { id:'chickpea-quinoa', name:'Tofu, chickpea and quinoa salad', items:[['tofu',150],['chickpeas',120],['quinoa',50],['pepper',80],['spinach',50],['oil',10]] },
       { id:'bean-bowl',     name:'Black bean and tofu burrito bowl', items:[['tofu',150],['rice',70],['blackbeans',100],['salsa',60],['avocado',40]] },
+      // keto
+      { id:'k-burger-bowl', keto:true, name:'Burger bowl with cheddar',          items:[['beef80',150],['cheddar',20],['spinach',60],['cucumber',100],['lightmayo',15]] },
+      { id:'k-caesar',      keto:true, name:'Chicken Caesar-style salad',        items:[['chicken',170],['egg',1],['parmesan',20],['spinach',100],['oil',20]] },
+      { id:'k-tuna-avocado',keto:true, name:'Tuna and avocado salad',            items:[['tuna',150],['avocado',100],['cucumber',100],['spinach',50],['oil',10]] },
+      { id:'k-tofu-zoodles',keto:true, name:'Peanut tofu with zucchini noodles', items:[['tofu',200],['zucchini',200],['pb',15],['oil',15],['tamari',10]] },
+      { id:'k-tofu-salad',  keto:true, name:'Tofu, avocado and cucumber salad',  items:[['tofu',200],['avocado',80],['spinach',80],['cucumber',100],['oil',10]] },
+      { id:'k-egg-wraps',   keto:true, name:'Egg and avocado lettuce wraps',     items:[['egg',4],['avocado',60],['spinach',60],['cucumber',80],['oil',5]] },
     ],
     dinner: [
       { id:'salmon-potato', name:'Salmon, potatoes and green beans', items:[['salmon',170],['potato',300],['greenbeans',150]] },
@@ -48,6 +62,14 @@
       { id:'tofu-fried-rice', name:'Tofu fried rice',                items:[['tofu',200],['rice',80],['stirfryveg',150],['tamari',15],['oil',10]] },
       { id:'stuffed-sweet', name:'Tofu and black bean stuffed sweet potatoes', items:[['tofu',180],['sweetpotato',300],['blackbeans',100],['salsa',60],['avocado',30]] },
       { id:'pork-potatoes', name:'Pork tenderloin and potatoes',     items:[['pork',200],['potato',300],['greenbeans',150],['oil',10]] },
+      // keto
+      { id:'k-salmon',      keto:true, name:'Salmon with garlic broccoli',       items:[['salmon',180],['broccoli',200],['oil',10]] },
+      { id:'k-steak',       keto:true, name:'Steak with mushrooms and spinach',  items:[['sirloin',200],['mushrooms',150],['spinach',100],['butter',15]] },
+      { id:'k-thighs-cauli',keto:true, name:'Chicken thighs with cheesy cauliflower mash', items:[['thigh',220],['cauliflower',250],['butter',10],['cheddar',25]] },
+      { id:'k-zucchini-bolognese', keto:true, name:'Beef and zucchini bolognese', items:[['beef80',150],['zucchini',250],['tomatoes',100],['parmesan',15]] },
+      { id:'k-egg-bake',    keto:true, name:'Cheesy cauliflower and egg bake',   items:[['egg',3],['eggwhites',100],['cauliflower',200],['cheddar',30],['spinach',80]] },
+      { id:'k-tempeh',      keto:true, name:'Tempeh, tofu and zucchini stir-fry', items:[['tempeh',80],['tofu',150],['zucchini',200],['mushrooms',80],['tamari',10],['oil',15]] },
+      { id:'k-tofu-curry',  keto:true, name:'Tofu and cauliflower curry',        items:[['tofu',220],['cauliflower',200],['spinach',100],['oil',15]] },
     ],
     snack: [
       { id:'cottage-pineapple', name:'Cottage cheese and pineapple', items:[['cottage',200],['pineapple',100]] },
@@ -61,6 +83,13 @@
       { id:'boiled-eggs',   name:'Hard-boiled eggs and an apple',    items:[['egg',2],['apple',150]] },
       { id:'edamame-almonds', name:'Edamame and almonds',            items:[['edamame',150],['almonds',15]] },
       { id:'yogurt-berries',name:'Greek yogurt and berries',         items:[['yogurt',200],['strawberries',100],['honey',5]] },
+      // keto
+      { id:'k-cheese-almonds', keto:true, name:'Cheddar and almonds',            items:[['cheddar',30],['almonds',20]] },
+      { id:'k-eggs-avocado',keto:true, name:'Boiled eggs and avocado',           items:[['egg',2],['avocado',50]] },
+      { id:'k-rollups',     keto:true, name:'Turkey and cheese roll-ups',        items:[['deliturkey',80],['cheddar',20],['cucumber',60]] },
+      { id:'k-soy-shake',   keto:true, name:'Soy protein shake and almonds',     items:[['pea',25],['soymilk',250],['almonds',15]] },
+      { id:'k-tofu-almonds',keto:true, name:'Tamari tofu bites and almonds',     items:[['tofu',150],['almonds',15],['tamari',5]] },
+      { id:'k-cottage-walnuts', keto:true, name:'Cottage cheese and walnuts',    items:[['cottage',150],['walnuts',15]] },
     ],
   };
 
@@ -73,15 +102,24 @@
     dinner:    { name:'Dinner',         pool:'dinner',    weight:35, offset:0 },
     snack1:    { name:'Snack',          pool:'snack',     weight:10, offset:0 },
     snack2:    { name:'Second snack',   pool:'snack',     weight:10, offset:1 },
+    // Intermittent fasting: fixed meals inside the eating window
+    ifFirst:   { name:'First meal',     pool:'lunch',     weight:40, offset:0 },
+    ifSnack:   { name:'Snack',          pool:'snack',     weight:15, offset:0 },
+    ifLast:    { name:'Last meal',      pool:'dinner',    weight:45, offset:0 },
+  };
+  const WINDOWS = {
+    '16:8': { label:'16:8', slots:[['ifFirst','12 pm'],['ifSnack','3:30 pm'],['ifLast','7:30 pm']], hours:'12 pm to 8 pm' },
+    '18:6': { label:'18:6', slots:[['ifFirst','2 pm'],['ifLast','7:30 pm']], hours:'2 pm to 8 pm' },
   };
   const DIETS = [['veg','Vegetarian'],['vegan','Vegan'],['df','Dairy free'],['gf','Gluten free']];
 
   // The main protein source in each recipe. These scale to hit the meal's protein share;
   // everything else scales to fill the rest of the meal's calories.
   const PROTEIN_FOODS = new Set(['whey','pea','egg','eggwhites','yogurt','cottage','turkey93','deliturkey','chicken','thigh',
-    'tuna','beef93','sirloin','pork','salmon','cod','shrimp','jerky','tofu','tempeh','edamame']);
+    'tuna','beef93','beef80','sirloin','pork','salmon','cod','shrimp','jerky','tofu','tempeh','edamame']);
 
   const SAMPLE = { kcal:2300, protein:180, carbs:250, fat:64, sample:true };
+  const SAMPLE_KETO = { kcal:2300, protein:180, carbs:60, netCarbs:40, fat:149, sample:true, style:'keto' };
   const STORE = 'ironbasics:mealplan:v1';
   const $ = id => document.getElementById(id);
   const fmt = n => Math.round(n).toLocaleString();
@@ -89,12 +127,13 @@
   const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 
   // ---- state (saved separately from the page-wide persist script, because this DOM is rebuilt) ----
-  const state = { meals:3, snacks:1, diet:{ veg:false, vegan:false, df:false, gf:false }, picks:{} };
+  const state = { meals:3, snacks:1, window:'any', diet:{ veg:false, vegan:false, df:false, gf:false }, picks:{} };
   try {
     const saved = JSON.parse(localStorage.getItem(STORE));
     if (saved){
       if ([2,3,4].includes(saved.meals)) state.meals = saved.meals;
       if ([0,1,2].includes(saved.snacks)) state.snacks = saved.snacks;
+      if (saved.window === 'any' || WINDOWS[saved.window]) state.window = saved.window;
       Object.assign(state.diet, saved.diet || {});
       Object.assign(state.picks, saved.picks || {});
     }
@@ -105,9 +144,9 @@
   function macrosOf(items){
     return items.reduce((m, [key, amt]) => {
       const f = FOODS[key], k = amt / f.per;
-      m.kcal += f.kcal * k; m.p += f.p * k; m.c += f.c * k; m.f += f.f * k;
+      m.kcal += f.kcal * k; m.p += f.p * k; m.c += f.c * k; m.f += f.f * k; m.fb += (f.fb || 0) * k;
       return m;
-    }, { kcal:0, p:0, c:0, f:0 });
+    }, { kcal:0, p:0, c:0, f:0, fb:0 });
   }
 
   function recipeDiet(r){
@@ -127,14 +166,28 @@
     return Math.round(amt / 5) * 5;
   }
 
+  // In keto recipes the fat sources fill the calories, so vegetables can stay a normal size.
+  const FAT_FOODS = new Set(['oil','butter','avocado','cheddar','parmesan','feta','pb','almonds','walnuts','cashews','bacon','lightmayo']);
+
   function scaled(recipe, targetKcal, targetProtein){
+    let K = targetKcal, P = targetProtein > 0 ? targetProtein : 1;
+    let fixedScale = null, isRest = k => !PROTEIN_FOODS.has(k);
+    if (recipe.keto){
+      const veg = recipe.items.filter(([k]) => !PROTEIN_FOODS.has(k) && !FAT_FOODS.has(k));
+      const base = macrosOf(recipe.items).kcal;
+      fixedScale = clamp(Math.sqrt(targetKcal / base), 0.7, 1.2);
+      const v = macrosOf(veg.map(([k, a]) => [k, a * fixedScale]));
+      K = Math.max(targetKcal * 0.5, targetKcal - v.kcal);
+      P = Math.max(1, P - v.p);
+      isRest = k => FAT_FOODS.has(k);
+    }
     const prot = macrosOf(recipe.items.filter(([k]) => PROTEIN_FOODS.has(k)));
-    const rest = macrosOf(recipe.items.filter(([k]) => !PROTEIN_FOODS.has(k)));
+    const rest = macrosOf(recipe.items.filter(([k]) => isRest(k)));
     // Find scale factors a (protein foods) and b (everything else) so the meal hits its calorie and
     // protein share. Exact when possible; otherwise the closest fit within sensible portion limits,
     // weighting calories more heavily so the day's total stays on target.
-    const A = [0.4, 3], B = [0.4, 3];
-    const P = targetProtein > 0 ? targetProtein : 1, K = targetKcal, wK = 2;
+    const A = [0.4, 3], B = recipe.keto ? [0.3, 4] : [0.4, 3];
+    const wK = 2;
     const err = (a, b) => {
       const ep = (a * prot.p + b * rest.p - P) / P, ek = (a * prot.kcal + b * rest.kcal - K) / K;
       return ep * ep + wK * ek * ek;
@@ -161,7 +214,7 @@
     B.forEach(b => cands.push([bestA(b), b]));
     let [a, b] = cands.reduce((best, c) => err(c[0], c[1]) < err(best[0], best[1]) ? c : best);
     const items = recipe.items.map(([key, amt]) =>
-      [key, roundAmount(key, amt * (PROTEIN_FOODS.has(key) ? a : b))]);
+      [key, roundAmount(key, amt * (PROTEIN_FOODS.has(key) ? a : isRest(key) ? b : fixedScale))]);
     return { items, m: macrosOf(items) };
   }
 
@@ -178,11 +231,21 @@
     return big + ' ' + f.name;
   }
 
-  const macroLine = m => fmt(m.kcal)+' kcal · '+fmt(m.p)+' g P · '+fmt(m.c)+' g C · '+fmt(m.f)+' g F';
-  const targets = () => window.ibTargets || SAMPLE;
+  // On keto, carbs are shown as net carbs (total minus fiber), the way keto is usually counted.
+  const carbText = m => isKeto() ? fmt(Math.max(0, m.c - m.fb))+' g net C' : fmt(m.c)+' g C';
+  // Daily targets in the same shape as a meal's macros (on keto, the carb figure is the net-carb cap).
+  const targetMacros = t => ({ kcal:t.kcal, p:t.protein, c: isKeto() ? (t.netCarbs || 40) : t.carbs, f:t.fat, fb:0 });
+  const macroLine = m => fmt(m.kcal)+' kcal · '+fmt(m.p)+' g P · '+carbText(m)+' · '+fmt(m.f)+' g F';
+  const isKeto = () => (window.ibTargets ? window.ibTargets.style : window.ibMacroStyle) === 'keto';
+  const targets = () => window.ibTargets || (isKeto() ? SAMPLE_KETO : SAMPLE);
 
   // ---- slots for the chosen meals/snacks ----
   function slots(){
+    const w = WINDOWS[state.window];
+    if (w){
+      const total = w.slots.reduce((s, [id]) => s + SLOT_DEFS[id].weight, 0);
+      return w.slots.map(([id, time]) => Object.assign({ id, time, share: SLOT_DEFS[id].weight / total }, SLOT_DEFS[id], { label: SLOT_DEFS[id].name + ' (' + time + ')' }));
+    }
     const ids = [];
     if (state.meals >= 3) ids.push('breakfast');
     ids.push('lunch');
@@ -191,10 +254,11 @@
     if (state.snacks >= 1) ids.push('snack1');
     if (state.snacks >= 2) ids.push('snack2');
     const total = ids.reduce((s, id) => s + SLOT_DEFS[id].weight, 0);
-    return ids.map(id => Object.assign({ id, share: SLOT_DEFS[id].weight / total }, SLOT_DEFS[id]));
+    return ids.map(id => Object.assign({ id, share: SLOT_DEFS[id].weight / total, label: SLOT_DEFS[id].name }, SLOT_DEFS[id]));
   }
 
-  const options = slot => POOLS[slot.pool].filter(fits);
+  // Keto shows the keto recipes only (each under ~15% of calories from total carbs); balanced shows the rest.
+  const options = slot => POOLS[slot.pool].filter(r => fits(r) && !!r.keto === isKeto());
 
   function pickedIndex(slot, opts){
     const i = opts.findIndex(r => r.id === state.picks[slot.id]);
@@ -208,18 +272,36 @@
     document.querySelectorAll('input[name="mp-meals"]').forEach(r => { r.checked = Number(r.value) === state.meals; });
     document.querySelectorAll('input[name="mp-snacks"]').forEach(r => { r.checked = Number(r.value) === state.snacks; });
     document.querySelectorAll('input[data-diet]').forEach(c => { c.checked = !!state.diet[c.dataset.diet]; });
+    document.querySelectorAll('input[name="mp-window"]').forEach(r => { r.checked = r.value === state.window; });
+    document.querySelectorAll('input[name="mp-style"]').forEach(r => { r.checked = r.value === (isKeto() ? 'keto' : 'balanced'); });
+    // Fasting windows fix the meal pattern, so the meal/snack counts don't apply.
+    const fasting = !!WINDOWS[state.window];
+    document.querySelectorAll('[data-count-control]').forEach(c => {
+      c.classList.toggle('is-disabled', fasting);
+      c.querySelectorAll('input').forEach(i => { i.disabled = fasting; });
+    });
   }
 
+  const openSlots = new Set(); // which meal dropdowns are open (kept across rebuilds, not saved)
+  let builtKeto = null;
+
   function build(){
+    builtKeto = isKeto();
     $('meal-plan').innerHTML = slots().map(slot => {
       const opts = options(slot);
       const pi = pickedIndex(slot, opts);
-      const head = '<div class="mp-head"><h3>'+slot.name+'</h3><span class="mp-target" data-target="'+slot.id+'"></span></div>';
+      const head = '<summary class="mp-head">' +
+          '<span class="mp-head-main"><h3>'+slot.name+'</h3>'+(slot.time ? '<span class="mp-time">'+slot.time+'</span>' : '')+'</span>' +
+          '<span class="mp-pick" data-pick="'+slot.id+'"></span>' +
+          '<span class="mp-head-side"><span class="mp-target" data-target="'+slot.id+'"></span>' +
+          '<span class="mp-count">'+opts.length+' option'+(opts.length === 1 ? '' : 's')+'</span></span>' +
+        '</summary>';
+      const open = openSlots.has(slot.id) ? ' open' : '';
       if (!opts.length){
-        return '<div class="mp-meal">'+head+'<div class="mp-empty">No '+slot.pool+' options fit these dietary needs yet. Try removing a filter.</div></div>';
+        return '<details class="mp-meal" data-slot="'+slot.id+'"'+open+'>'+head+'<div class="mp-empty">No '+slot.pool+' options fit these settings yet. Try removing a filter.</div></details>';
       }
-      const few = opts.length < 4 ? '<div class="mp-few">Only '+opts.length+' option'+(opts.length === 1 ? '' : 's')+' fit your dietary needs.</div>' : '';
-      return '<div class="mp-meal" data-slot="'+slot.id+'">' + head + few +
+      const few = opts.length < 4 ? '<div class="mp-few">Only '+opts.length+' option'+(opts.length === 1 ? '' : 's')+' fit your settings.</div>' : '';
+      return '<details class="mp-meal" data-slot="'+slot.id+'"'+open+'>' + head + '<div class="mp-body">' + few +
         '<div class="mp-grid" role="radiogroup" aria-label="'+slot.name+' options">' +
           opts.map((r, i) => {
             const d = recipeDiet(r);
@@ -233,13 +315,26 @@
               '<span class="mp-macros" data-macros="'+slot.id+':'+r.id+'"></span>' +
             '</label>';
           }).join('') +
-        '</div></div>';
+        '</div></div></details>';
     }).join('');
+    document.querySelectorAll('#meal-plan details').forEach(d => d.addEventListener('toggle', () => {
+      if (d.open){ openSlots.add(d.dataset.slot); revealPick(d); } else openSlots.delete(d.dataset.slot);
+    }));
     update();
-    // On phones each meal is a sideways-scrolling row: bring the picked card into view.
-    document.querySelectorAll('#meal-plan .mp-grid').forEach(g => {
-      const card = g.querySelector('input:checked');
-      if (card && g.scrollWidth > g.clientWidth) g.scrollLeft = card.closest('.mp-card').offsetLeft - g.offsetLeft;
+    document.querySelectorAll('#meal-plan details[open]').forEach(revealPick);
+  }
+
+  // On phones each meal is a sideways-scrolling row: bring the picked card into view.
+  function revealPick(details){
+    const g = details.querySelector('.mp-grid'), input = g && g.querySelector('input:checked');
+    if (input && g.scrollWidth > g.clientWidth) g.scrollLeft = input.closest('.mp-card').offsetLeft - g.offsetLeft;
+  }
+
+  // The collapsed header shows what's picked, so the whole day reads at a glance.
+  function renderPicks(){
+    day(0).forEach(({ slot, recipe, s }) => {
+      const el = document.querySelector('[data-pick="'+slot.id+'"]');
+      if (el) el.innerHTML = esc(recipe.name) + ' <span class="mp-pick-kcal">'+fmt(s.m.kcal)+' kcal · '+fmt(s.m.p)+' g P</span>';
     });
   }
 
@@ -249,7 +344,7 @@
     slots().forEach(slot => {
       const kcal = t.kcal * slot.share;
       const tgt = document.querySelector('[data-target="'+slot.id+'"]');
-      if (tgt) tgt.textContent = Math.round(slot.share * 100) + '% · target ≈ ' + fmt(kcal) + ' kcal';
+      if (tgt) tgt.textContent = 'target ≈ ' + fmt(kcal) + ' kcal';
       current[slot.id] = {};
       options(slot).forEach(r => {
         const s = scaled(r, kcal, t.protein * slot.share);
@@ -259,17 +354,27 @@
         if (it){
           it.textContent = s.items.map(itemText).join(' · ');
           document.querySelector('[data-macros="'+key+'"]').innerHTML =
-            '<b>'+fmt(s.m.kcal)+'</b> kcal · '+fmt(s.m.p)+' g P · '+fmt(s.m.c)+' g C · '+fmt(s.m.f)+' g F';
+            '<b>'+fmt(s.m.kcal)+'</b> kcal · '+fmt(s.m.p)+' g P · '+carbText(s.m)+' · '+fmt(s.m.f)+' g F';
         }
       });
     });
     const split = slots().map(s => Math.round(s.share * 100) + '% ' + s.name.toLowerCase()).join(', ');
-    $('mp-note').innerHTML = t.sample
-      ? 'Showing a sample 2,300 kcal day. Set your numbers in the <a href="#tdee" data-goto="tdee">TDEE calculator</a> and every portion below resizes to fit them.'
-      : 'Portions are sized to your '+fmt(t.kcal)+' kcal target: '+split+'. Pick one option per meal.'
+    const notes = [];
+    notes.push(t.sample
+      ? 'Showing a sample 2,300 kcal day. Set your numbers in the <a href="#tdee" data-goto="tdee">TDEE calculator</a> and every portion resizes to fit them.'
+      : 'Portions are sized to your '+fmt(t.kcal)+' kcal target: '+split+'.');
+    notes.push('Open a meal to see its options and pick one.');
+    $('mp-note').innerHTML = notes.join(' ');
+    const w = WINDOWS[state.window];
+    const info = [];
+    if (w) info.push('<b>'+w.label+' fasting:</b> eat between '+w.hours+', fast the other '+(24 - parseInt(w.label.split(':')[1], 10))+' hours (water, black coffee and tea are fine). It helps by making it easier to eat less, not by burning extra fat.');
+    if (isKeto()) info.push('<b>Keto:</b> low-carb recipes only, under about '+fmt(t.netCarbs || 40)+' g net carbs a day (total carbs minus fiber).');
+    $('mp-info').innerHTML = info.map(x => '<div>'+x+'</div>').join('');
+    $('mp-info').hidden = !info.length;
     if (!t.sample && t.protein * 4 > t.kcal * 0.4) $('mp-note').innerHTML +=
       ' <b>Your protein target is over 40% of your calories</b>, so some meals will come in under it. Lean picks (chicken, fish, egg whites, tofu, shrimp) get closest, or add a protein shake.';
     totals();
+    renderPicks();
   }
 
   // The day as picked on screen, or shifted by `d` for days 2-4 of the printable plan.
@@ -283,20 +388,20 @@
   }
 
   const sumOf = entries => entries.reduce((m, { s }) => {
-    m.kcal += s.m.kcal; m.p += s.m.p; m.c += s.m.c; m.f += s.m.f; return m;
-  }, { kcal:0, p:0, c:0, f:0 });
+    m.kcal += s.m.kcal; m.p += s.m.p; m.c += s.m.c; m.f += s.m.f; m.fb += s.m.fb; return m;
+  }, { kcal:0, p:0, c:0, f:0, fb:0 });
 
   function totals(){
     const t = targets();
     const sum = sumOf(day(0));
-    const stat = (label, val, target, unit) => {
-      const ok = Math.abs(val - target) <= target * 0.05;
+    const stat = (label, val, target, unit, ceiling) => {
+      const ok = ceiling ? val <= target * 1.05 : Math.abs(val - target) <= target * 0.05;
       return '<div class="mp-stat '+(ok ? 'ok' : 'off')+'"><span class="lbl">'+label+'</span>' +
         '<span class="val">'+fmt(val)+unit+'</span><span class="of">of '+fmt(target)+unit+'</span></div>';
     };
     $('mp-totals').innerHTML =
       stat('CALORIES', sum.kcal, t.kcal, '') + stat('PROTEIN', sum.p, t.protein, ' g') +
-      stat('CARBS', sum.c, t.carbs, ' g') + stat('FAT', sum.f, t.fat, ' g');
+      (isKeto() ? stat('NET CARBS (MAX)', Math.max(0, sum.c - sum.fb), t.netCarbs || 40, ' g', true) : stat('CARBS', sum.c, t.carbs, ' g')) + stat('FAT', sum.f, t.fat, ' g');
   }
 
   // ---- 4-day plan + shopping list (shared by the PDF and copy-as-text) ----
@@ -313,6 +418,8 @@
 
   function dietSummary(){
     const on = DIETS.filter(([k]) => state.diet[k]).map(([, label]) => label.toLowerCase());
+    if (isKeto()) on.unshift('keto');
+    if (WINDOWS[state.window]) on.push(WINDOWS[state.window].label + ' fasting, eating ' + WINDOWS[state.window].hours);
     return on.length ? on.join(', ') : '';
   }
 
@@ -321,13 +428,13 @@
     const { days, shopping } = plan();
     const L = [];
     L.push('FIRST PRINCIPLES FITNESS: 4-DAY MEAL PLAN');
-    L.push('Daily target: ' + macroLine({ kcal:t.kcal, p:t.protein, c:t.carbs, f:t.fat }) + (t.sample ? ' (sample targets)' : ''));
-    if (dietSummary()) L.push('Dietary needs: ' + dietSummary());
+    L.push('Daily target: ' + macroLine(targetMacros(t)) + (t.sample ? ' (sample targets)' : ''));
+    if (dietSummary()) L.push('Plan settings: ' + dietSummary());
     L.push('Weights are raw, dry, or as bought, before cooking.');
     days.forEach((entries, d) => {
       L.push('', 'DAY ' + (d + 1));
       entries.forEach(({ slot, recipe, s }) => {
-        L.push(slot.name + ': ' + recipe.name + ' (' + macroLine(s.m) + ')');
+        L.push(slot.label + ': ' + recipe.name + ' (' + macroLine(s.m) + ')');
         L.push('  ' + s.items.map(itemText).join(', '));
       });
       L.push('Day total: ' + macroLine(sumOf(entries)));
@@ -366,17 +473,17 @@
     let y = M;
 
     const ensure = need => { if (y + need > H - M - 20){ doc.addPage(); y = M; } };
-    const mac = m => fmt(m.kcal)+' kcal  ·  '+fmt(m.p)+' g P  ·  '+fmt(m.c)+' g C  ·  '+fmt(m.f)+' g F';
+    const mac = m => macroLine(m).replace(/ · /g, '  ·  ');
 
     // Title block
     doc.setFont('helvetica','bold'); doc.setFontSize(22); doc.setTextColor(...INK);
     doc.text('4-Day Meal Plan', M, y + 14);
     doc.setFont('helvetica','normal'); doc.setFontSize(10); doc.setTextColor(...DIM);
-    doc.text('Daily target: '+mac({kcal:t.kcal,p:t.protein,c:t.carbs,f:t.fat}).replace(/ {2}/g,' ')+(t.sample ? '  (sample targets)' : ''), M, y + 32);
+    doc.text('Daily target: '+mac(targetMacros(t)).replace(/ {2}/g,' ')+(t.sample ? '  (sample targets)' : ''), M, y + 32);
     const split = slots().map(s => Math.round(s.share * 100) + '% ' + s.name.toLowerCase()).join(', ');
     doc.text('Weights are raw, dry, or as bought, before cooking. Split: ' + split + '.', M, y + 46);
     let extra = 0;
-    if (dietSummary()){ doc.text('Dietary needs: ' + dietSummary() + '. Always check labels for allergens.', M, y + 60); extra = 14; }
+    if (dietSummary()){ doc.text('Plan settings: ' + dietSummary() + '. Always check labels for allergens.', M, y + 60); extra = 14; }
     doc.setDrawColor(...ACCENT); doc.setLineWidth(2); doc.line(M, y + 56 + extra, W - M, y + 56 + extra);
     y += 76 + extra;
 
@@ -393,7 +500,7 @@
         const lines = doc.splitTextToSize(s.items.map(itemText).join(', '), CW - 12);
         ensure(30 + lines.length * 12);
         doc.setFont('helvetica','bold'); doc.setFontSize(9); doc.setTextColor(...ACCENT);
-        doc.text(slot.name.toUpperCase(), M, y);
+        doc.text(slot.label.toUpperCase(), M, y);
         doc.setFont('helvetica','normal'); doc.setTextColor(...DIM);
         doc.text(mac(s.m), W - M, y, { align:'right' });
         doc.setFont('helvetica','bold'); doc.setFontSize(11.5); doc.setTextColor(...INK);
@@ -454,7 +561,7 @@
     const r = e.target;
     if (r.type !== 'radio') return;
     state.picks[r.name.slice(3)] = r.value;
-    save(); totals();
+    save(); totals(); renderPicks();
   });
   document.querySelectorAll('input[name="mp-meals"]').forEach(r => r.addEventListener('change', () => { state.meals = Number(r.value); save(); build(); }));
   document.querySelectorAll('input[name="mp-snacks"]').forEach(r => r.addEventListener('change', () => { state.snacks = Number(r.value); save(); build(); }));
@@ -467,7 +574,18 @@
   }));
   $('mp-pdf').addEventListener('click', downloadPDF);
   $('mp-copy').addEventListener('click', copyText);
-  document.addEventListener('ib:targets', update);
+  document.querySelectorAll('input[name="mp-window"]').forEach(r => r.addEventListener('change', () => {
+    state.window = r.value; renderControls(); save(); build();
+  }));
+  // Macro style lives in the TDEE calculator; these pills just press its buttons so the two stay in sync.
+  document.querySelectorAll('input[name="mp-style"]').forEach(r => r.addEventListener('change', () => {
+    const b = document.querySelector('#macro-style button[data-v="'+r.value+'"]');
+    if (b) b.click();
+  }));
+  document.addEventListener('ib:targets', () => {
+    renderControls();
+    if (isKeto() !== builtKeto) build(); else update();
+  });
 
   window.__ibMealPlan = { downloadPDF, planText, POOLS, recipeDiet, state, scaled, slots, options };
 

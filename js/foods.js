@@ -113,6 +113,17 @@
     darkchoc:    F('dark chocolate (70%)',            'g', 598, 7.8,  46,   43,   'pantry', 'd'), // many brands contain milk
   };
 
+  // Fiber, g per 100 g (or per item). Used for net carbs on keto; foods not listed count as 0.
+  const FIBER = {
+    avocado:6.7, almonds:12.5, walnuts:6.7, cashews:3.3, pb:6, chia:34.4, darkchoc:10.9, hummus:6,
+    broccoli:2.6, spinach:2.2, cauliflower:2, zucchini:1, mushrooms:1, cucumber:0.5, greenbeans:2.7, pepper:2.1,
+    stirfryveg:2.5, tomatoes:1.9, carrots:2.8, corn:2, salsa:1.5, potato:2.1, sweetpotato:3,
+    apple:2.4, banana:2.6, orange:2.4, blueberries:2.4, strawberries:2, pineapple:1.4, grapes:0.9,
+    oats:10.1, quinoa:7, brownrice:3.5, granola:7, bread:2, tortilla:2, corntortilla:1.5,
+    blackbeans:8.7, kidney:6.4, chickpeas:7.6, lentils:7.9, edamame:5.2, tofu:2.3, soymilk:0.5,
+  };
+  Object.entries(FIBER).forEach(([k, v]) => { FOODS[k].fb = v; });
+
   // Diet labels for one food, from its flags.
   function diet(food){
     const x = food.x;
