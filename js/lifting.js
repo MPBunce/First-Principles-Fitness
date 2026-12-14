@@ -323,16 +323,18 @@
     ['Westside / Conjugate', 'Advanced', [4, 4], 'Strength', 'Max-effort and speed days with constantly rotating exercise variations. Best with good equipment and coaching.'],
     ['Arnold split', 'Advanced', [6, 6], 'Size', 'Chest and back, shoulders and arms, then legs, each twice a week. Very high volume bodybuilding training.'],
   ];
+  // Must match slug() in tools/build_programs.py
+  const slugOf = name => name.toLowerCase().replace(/&/g, 'and').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
   const GOAL_LABEL = { Strength:'Strength', Size:'Muscle size', Both:'Strength + size', General:'General fitness' };
   function renderDir(){
     const lvl = radio('lf-f-level') || '', days = radio('lf-f-days') || '', goal = radio('lf-f-goal') || '';
     const [lo, hi] = days ? days.split('-').map(Number) : [0, 99];
     const rows = DIR.filter(([, l, [a, b], g]) => (!lvl || l === lvl) && (!goal || g === goal) && (!days || (b >= lo && a <= (hi || lo))));
     const card = ([name, , [a, b], g, desc]) =>
-      '<article class="lf-dir-item"><h4>'+esc(name)+'</h4>' +
+      '<a class="lf-dir-item" href="programs/'+slugOf(name)+'.html"><h4>'+esc(name)+'</h4>' +
         '<div class="lf-dir-tags"><span>'+(a === b ? a : a + '–' + b)+' days a week</span><span>'+GOAL_LABEL[g]+'</span></div>' +
         '<p>'+esc(desc)+'</p>' +
-        '<a class="lf-dir-link" href="https://www.google.com/search?q='+encodeURIComponent(name + ' lifting program')+'" target="_blank" rel="noopener">Look it up ↗</a></article>';
+        '<span class="lf-dir-link">Read more →</span></a>';
     const groups = ['Beginner', 'Intermediate', 'Advanced'].map(l => [l, rows.filter(r => r[1] === l)]).filter(([, r]) => r.length);
     $('lf-dir').innerHTML = groups.length ? groups.map(([l, r]) =>
       '<section class="lf-dir-group"><h3 class="lf-dir-level">'+l+' <span>'+r.length+' program'+(r.length === 1 ? '' : 's')+'</span></h3>' +
