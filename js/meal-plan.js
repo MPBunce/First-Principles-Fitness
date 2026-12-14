@@ -185,7 +185,131 @@
       stat('CARBS', sum.c, t.carbs, ' g') + stat('FAT', sum.f, t.fat, ' g');
   }
 
+  // ---- printable 4-day plan ----
+  // Day 1 is the user's picks; days 2-4 rotate through the other options, so each option appears once.
+  const SHOP_GROUPS = [
+    ['Meat and fish', ['chicken','turkey93','beef93','sirloin','salmon','tuna','jerky']],
+    ['Dairy and eggs', ['egg','milk','yogurt','cottage','cheddar','parmesan','butter']],
+    ['Grains and bread', ['oats','rice','pasta','bread','tortilla','ricecake','granola']],
+    ['Fruit and vegetables', ['banana','blueberries','apple','pineapple','broccoli','greenbeans','potato','sweetpotato','stirfryveg','corn']],
+    ['Cans, jars and pantry', ['kidney','blackbeans','tomatoes','salsa','pb','honey','oil','lightmayo','whey']],
+  ];
+
+  function fourDays(){
+    return [0,1,2,3].map(d => MEALS.map(meal => {
+      const picked = document.querySelector('input[name="mp-'+meal.id+'"]:checked');
+      const i = ((picked ? Number(picked.value) : 0) + d) % 4;
+      return { meal, opt: meal.options[i], s: current[meal.id][i] };
+    }));
+  }
+
+  function amountText(key, amt){
+    const f = FOODS[key];
+    if (f.u === 'each') return amt + ' ' + (amt === 1 ? f.name : (f.plural || f.name + 's'));
+    const big = amt >= 1000 ? (amt / 1000).toFixed(2).replace(/0$/, '') + (f.u === 'ml' ? ' L' : ' kg') : amt.toLocaleString() + ' ' + f.u;
+    return big + ' ' + f.name;
+  }
+
+  function downloadPDF(){
+    const status = $('mp-pdf-status');
+    if (!window.jspdf){ status.textContent = 'The PDF library could not be loaded. Check your connection and try again.'; return; }
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF({ unit:'pt', format:'letter' });
+    const W = 612, H = 792, M = 48, CW = W - M * 2;
+    const INK = [40,40,40], DIM = [110,104,96], ACCENT = [204,36,29], RULE = [214,208,198];
+    const t = targets();
+    const days = fourDays();
+    let y = M;
+
+    const ensure = need => { if (y + need > H - M - 20){ doc.addPage(); y = M; } };
+    const mac = m => fmt(m.kcal)+' kcal  ·  '+fmt(m.p)+' g P  ·  '+fmt(m.c)+' g C  ·  '+fmt(m.f)+' g F';
+
+    // Title block
+    doc.setFont('helvetica','bold'); doc.setFontSize(22); doc.setTextColor(...INK);
+    doc.text('4-Day Meal Plan', M, y + 14);
+    doc.setFont('helvetica','normal'); doc.setFontSize(10); doc.setTextColor(...DIM);
+    doc.text('Daily target: '+mac({kcal:t.kcal,p:t.protein,c:t.carbs,f:t.fat}).replace(/ {2}/g,' ')+(t.sample ? '  (sample targets)' : ''), M, y + 32);
+    doc.text('Weights are raw, dry, or as bought, before cooking. Split: 25% breakfast, 30% lunch, 35% dinner, 10% snack.', M, y + 46);
+    doc.setDrawColor(...ACCENT); doc.setLineWidth(2); doc.line(M, y + 56, W - M, y + 56);
+    y += 76;
+
+    days.forEach((day, d) => {
+      // Keep a whole day together when it fits on a fresh page.
+      const est = 34 + day.reduce((h, x) => h + 30 + 12 * doc.splitTextToSize(x.s.items.map(itemText).join(', '), CW - 12).length, 0) + 24;
+      ensure(Math.min(est, H - M * 2 - 20));
+      doc.setFillColor(...INK); doc.rect(M, y, CW, 22, 'F');
+      doc.setFont('helvetica','bold'); doc.setFontSize(12); doc.setTextColor(255,255,255);
+      doc.text('DAY ' + (d + 1), M + 10, y + 15);
+      y += 34;
+
+      const sum = { kcal:0, p:0, c:0, f:0 };
+      day.forEach(({ meal, opt, s }) => {
+        const lines = doc.splitTextToSize(s.items.map(itemText).join(', '), CW - 12);
+        ensure(30 + lines.length * 12);
+        doc.setFont('helvetica','bold'); doc.setFontSize(9); doc.setTextColor(...ACCENT);
+        doc.text(meal.name.toUpperCase(), M, y);
+        doc.setFont('helvetica','normal'); doc.setTextColor(...DIM);
+        doc.text(mac(s.m), W - M, y, { align:'right' });
+        doc.setFont('helvetica','bold'); doc.setFontSize(11.5); doc.setTextColor(...INK);
+        doc.text(opt.name, M, y + 14);
+        doc.setFont('helvetica','normal'); doc.setFontSize(9.5); doc.setTextColor(...DIM);
+        doc.text(lines, M + 12, y + 27);
+        y += 27 + lines.length * 12 + 6;
+        doc.setDrawColor(...RULE); doc.setLineWidth(0.5); doc.line(M, y - 4, W - M, y - 4);
+        y += 6;
+        sum.kcal += s.m.kcal; sum.p += s.m.p; sum.c += s.m.c; sum.f += s.m.f;
+      });
+      doc.setFont('helvetica','bold'); doc.setFontSize(10); doc.setTextColor(...INK);
+      doc.text('Day ' + (d + 1) + ' total', M, y + 2);
+      doc.text(mac(sum), W - M, y + 2, { align:'right' });
+      y += 30;
+    });
+
+    // Shopping list for all four days
+    const totalsByFood = {};
+    days.flat().forEach(({ s }) => s.items.forEach(([k, a]) => { totalsByFood[k] = (totalsByFood[k] || 0) + a; }));
+    doc.addPage(); y = M;
+    doc.setFont('helvetica','bold'); doc.setFontSize(18); doc.setTextColor(...INK);
+    doc.text('Shopping List (4 days)', M, y + 12);
+    doc.setDrawColor(...ACCENT); doc.setLineWidth(2); doc.line(M, y + 22, W - M, y + 22);
+    y += 44;
+    const colW = CW / 2, startY = y;
+    let col = 0;
+    SHOP_GROUPS.forEach(([title, keys]) => {
+      const rows = keys.filter(k => totalsByFood[k]).map(k => amountText(k, totalsByFood[k]));
+      if (!rows.length) return;
+      const need = 22 + rows.length * 16;
+      if (y + need > H - M - 20){ col = 1; y = startY; }
+      const x = M + col * colW;
+      doc.setFont('helvetica','bold'); doc.setFontSize(10); doc.setTextColor(...ACCENT);
+      doc.text(title.toUpperCase(), x, y);
+      y += 16;
+      doc.setFont('helvetica','normal'); doc.setFontSize(10.5); doc.setTextColor(...INK);
+      rows.forEach(r => {
+        doc.setDrawColor(...DIM); doc.setLineWidth(0.75); doc.rect(x, y - 8, 8, 8);
+        doc.text(r, x + 14, y);
+        y += 16;
+      });
+      y += 10;
+    });
+
+    // Footer on every page
+    const pages = doc.getNumberOfPages();
+    for (let p = 1; p <= pages; p++){
+      doc.setPage(p);
+      doc.setFont('helvetica','normal'); doc.setFontSize(8); doc.setTextColor(...DIM);
+      doc.text('Iron Basics  ·  mpbunce.github.io/Iron-Basics  ·  Estimates only, not medical advice.', M, H - 28);
+      doc.text('Page ' + p + ' of ' + pages, W - M, H - 28, { align:'right' });
+    }
+
+    doc.save('iron-basics-4-day-meal-plan.pdf');
+    status.textContent = 'Downloaded. Check your downloads folder.';
+    return doc;
+  }
+  window.__ibMealPlanPDF = downloadPDF;
+
   build();
   update();
   document.addEventListener('ib:targets', update);
+  $('mp-pdf').addEventListener('click', downloadPDF);
 })();
