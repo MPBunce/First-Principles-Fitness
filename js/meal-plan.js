@@ -305,6 +305,7 @@
   // Each meal rotates through the recipes you tick: at least 4 (or every option, if fewer fit).
   // Untouched meals start with 4 in a row, so the default plan still has variety.
   const MIN_PICKS = 4;
+  const DAYS = 7; // the printable plan is one week; meals rotate through your picks across it
   const minPicks = opts => Math.min(MIN_PICKS, opts.length);
   function rotation(slot, opts){
     if (!opts.length) return [];
@@ -337,7 +338,7 @@
     const rf = $('mp-refeed'), canRefeed = refeedAvailable();
     rf.checked = state.refeed && canRefeed; rf.disabled = !canRefeed;
     rf.closest('.mp-control').classList.toggle('is-disabled', !canRefeed);
-    $('mp-refeed-hint').textContent = canRefeed ? 'Day 4 of the printable plan' : (isKeto() ? 'Not used with keto' : 'Only on a calorie deficit');
+    $('mp-refeed-hint').textContent = canRefeed ? 'Day 7 of the printable week' : (isKeto() ? 'Not used with keto' : 'Only on a calorie deficit');
     document.querySelectorAll('input[name="mp-style"]').forEach(r => { r.checked = r.value === (isKeto() ? 'keto' : 'balanced'); });
     // Fasting windows fix the meal pattern, so the meal/snack counts don't apply.
     const fasting = !!WINDOWS[state.window];
@@ -463,7 +464,7 @@
       if (!opts.length) return null;
       // In the full plan to goal, each phase shifts every meal by a different step, so the day combinations change.
       const rot = rotation(slot, opts), k = slots().indexOf(slot);
-      const r = rot[(d + (tt.rotate || 0) * (4 + k)) % rot.length];
+      const r = rot[(d + (tt.rotate || 0) * (DAYS + k)) % rot.length];
       return { slot, recipe: r, s: t ? scaled(r, mealKcal(tt, slot), mealProtein(tt, slot)) : current[slot.id][r.id] };
     }).filter(Boolean);
     if (state.treat){
@@ -499,12 +500,12 @@
       (isKeto() ? stat('NET CARBS (MAX)', Math.max(0, sum.c - sum.fb), t.netCarbs || 40, ' g', true) : stat('CARBS', sum.c, t.carbs, ' g')) + stat('FAT', sum.f, t.fat, ' g');
   }
 
-  // ---- 4-day plan + shopping list (shared by the PDF and copy-as-text) ----
+  // ---- 7-day plan + shopping list (shared by the PDF and copy-as-text) ----
   function plan(t){
     t = t || targets();
     const refeed = state.refeed && refeedAvailable();
-    const days = [0,1,2,3].map(d => day(d, d === 3 && refeed ? refeedTargets(t) : t));
-    days.refeedDay = refeed ? 3 : -1;
+    const days = Array.from({ length: DAYS }, (_, d) => day(d, d === DAYS - 1 && refeed ? refeedTargets(t) : t));
+    days.refeedDay = refeed ? DAYS - 1 : -1;
     const byFood = {};
     days.flat().forEach(({ s }) => s.items.forEach(([k, a]) => { byFood[k] = (byFood[k] || 0) + a; }));
     const shopping = Object.keys(CATS).map(cat => [
@@ -528,7 +529,7 @@
     const t = targets();
     const { days, shopping } = plan(t);
     const L = [];
-    L.push('FIRST PRINCIPLES FITNESS: 4-DAY MEAL PLAN' + (t.phaseIndex != null ? ' (PHASE '+(t.phaseIndex + 1)+', WEEKS '+t.fromWeek+'-'+t.toWeek+')' : ''));
+    L.push('FIRST PRINCIPLES FITNESS: 7-DAY MEAL PLAN' + (t.phaseIndex != null ? ' (PHASE '+(t.phaseIndex + 1)+', WEEKS '+t.fromWeek+'-'+t.toWeek+')' : ''));
     L.push('Daily target: ' + macroLine(targetMacros(t)) + (t.sample ? ' (sample targets)' : ''));
     if (dietSummary()) L.push('Plan settings: ' + dietSummary());
     L.push('Weights are raw, dry, or as bought, before cooking.');
@@ -540,7 +541,7 @@
       });
       L.push('Day total: ' + macroLine(sumOf(entries)));
     });
-    L.push('', 'SHOPPING LIST (4 DAYS)');
+    L.push('', 'SHOPPING LIST (1 WEEK)');
     shopping.forEach(([title, rows]) => { L.push('', title); rows.forEach(r => L.push('[ ] ' + r)); });
     return L.join('\n');
   }
@@ -572,7 +573,7 @@
     return new window.jspdf.jsPDF({ unit:'pt', format:'letter' });
   }
 
-  // Draws one 4-day plan (days + shopping list), starting at the top of the current page.
+  // Draws one 7-day plan (days + shopping list), starting at the top of the current page.
   function pdfPlan(doc, t, title, intro){
     const { W, H, M, INK, DIM, ACCENT, WARM, RULE } = PDF, CW = W - M * 2;
     const { days, shopping } = plan(t);
@@ -622,10 +623,10 @@
       y += 30;
     });
 
-    // Shopping list for the four days, two columns
+    // Shopping list for the week, two columns
     doc.addPage(); y = M;
     doc.setFont('helvetica','bold'); doc.setFontSize(18); doc.setTextColor(...INK);
-    doc.text('Shopping List (4 days)' + (t.phaseIndex != null ? ' · Phase ' + (t.phaseIndex + 1) : ''), M, y + 12);
+    doc.text('Shopping List (1 week)' + (t.phaseIndex != null ? ' · Phase ' + (t.phaseIndex + 1) : ''), M, y + 12);
     doc.setDrawColor(...ACCENT); doc.setLineWidth(2); doc.line(M, y + 22, W - M, y + 22);
     y += 44;
     const colW = CW / 2, startY = y;
@@ -661,10 +662,10 @@
   function downloadPDF(){
     const doc = newDoc(); if (!doc) return;
     const t = targets();
-    pdfPlan(doc, t, '4-Day Meal Plan' + (t.phaseIndex != null ? ' · Phase ' + (t.phaseIndex + 1) : ''),
+    pdfPlan(doc, t, '7-Day Meal Plan' + (t.phaseIndex != null ? ' · Phase ' + (t.phaseIndex + 1) : ''),
       t.phaseIndex != null ? 'Weeks ' + t.fromWeek + '–' + t.toWeek + ' of your plan to ' + window.ibTargets.goalWeight + ', starting from about ' + t.startLabel + '.' : '');
     pdfFooter(doc);
-    doc.save('first-principles-fitness-4-day-meal-plan.pdf');
+    doc.save('first-principles-fitness-7-day-meal-plan.pdf');
     $('mp-pdf-status').textContent = 'Downloaded. Check your downloads folder.';
     return doc;
   }
@@ -672,7 +673,7 @@
   const weekDate = w => new Date(Date.now() + (w - 1) * 7 * 864e5).toLocaleDateString(undefined, { month:'short', day:'numeric' });
   const phaseDates = p => weekDate(p.fromWeek) + ' – ' + new Date(Date.now() + (p.toWeek * 7 - 1) * 864e5).toLocaleDateString(undefined, { month:'short', day:'numeric' });
 
-  // The whole journey: an overview page, then a 4-day menu and shopping list for every phase.
+  // The whole journey: an overview page, then a 7-day menu and shopping list for every phase.
   function downloadGoalPDF(){
     const ph = phaseList(); if (!ph) return;
     const doc = newDoc(); if (!doc) return;
@@ -713,7 +714,7 @@
     ph.forEach((p, i) => {
       doc.addPage();
       pdfPlan(doc, Object.assign(phaseTargets(i), { rotate: i * 4 }), 'Phase ' + p.phase + ': Weeks ' + p.fromWeek + '–' + p.toWeek,
-        phaseDates(p) + ', starting around ' + p.startLabel + '. Repeat these 4 days for ' + (p.toWeek - p.fromWeek + 1) + ' weeks, then move to ' + (i < ph.length - 1 ? 'phase ' + (p.phase + 1) : 'maintenance at your goal weight') + '.');
+        phaseDates(p) + ', starting around ' + p.startLabel + '. ' + ((n => n === 1 ? 'Follow this week once' : 'Repeat this week ' + (n === 2 ? 'twice' : n + ' times'))(p.toWeek - p.fromWeek + 1)) + ', then move to ' + (i < ph.length - 1 ? 'phase ' + (p.phase + 1) : 'maintenance at your goal weight') + '.');
     });
     pdfFooter(doc);
     doc.save('first-principles-fitness-plan-to-goal.pdf');
