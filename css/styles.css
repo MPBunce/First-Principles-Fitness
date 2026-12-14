@@ -608,6 +608,7 @@ input[type=number], select.field, input.field, .num-field select, .duration-cont
   .mp-body{padding:4px 0 14px;}
   .mp-body .mp-grid{margin:12px 0 0;padding:0 12px 6px;scroll-padding:0 12px;}
   .mp-body .mp-few{margin:10px 12px 0;}
+  .mp-body .mp-rot-hint{margin:10px 14px 0;}
   .mp-meal > summary::after{right:16px;}
 }
 .macro-table .sub-note{font-size:11px;color:var(--chalk-dim);font-weight:400;}
@@ -668,3 +669,10 @@ input[type=number], select.field, input.field, .num-field select, .duration-cont
 .mp-phase-ctl[hidden]{display:none;}
 .mp-phase-ctl select{max-width:100%;}
 #mp-goal-pdf[hidden]{display:none;}
+.mp-card{position:relative;}
+.mp-tick{position:absolute;top:10px;right:10px;width:18px;height:18px;border-radius:5px;border:1.5px solid var(--line);background:var(--panel);}
+.mp-card:has(input:checked) .mp-tick{background:var(--rust);border-color:var(--rust);}
+.mp-card:has(input:checked) .mp-tick::after{content:"";position:absolute;left:5px;top:1px;width:5px;height:10px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg);}
+.mp-card .mp-name{padding-right:24px;}
+.mp-rot-hint{font-size:13px;color:var(--chalk-dim);margin:0 0 10px;}
+.mp-rot-hint.is-warn{color:#8a4b22;font-weight:600;}

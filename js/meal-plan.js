@@ -302,9 +302,20 @@
   // Keto shows the keto recipes only (each under ~15% of calories from total carbs); balanced shows the rest.
   const options = slot => POOLS[slot.pool].filter(r => fits(r) && !!r.keto === isKeto());
 
-  function pickedIndex(slot, opts){
-    const i = opts.findIndex(r => r.id === state.picks[slot.id]);
-    return i >= 0 ? i : (slot.offset % Math.max(1, opts.length));
+  // Each meal rotates through the recipes you tick: at least 4 (or every option, if fewer fit).
+  // Untouched meals start with 4 in a row, so the default plan still has variety.
+  const MIN_PICKS = 4;
+  const minPicks = opts => Math.min(MIN_PICKS, opts.length);
+  function rotation(slot, opts){
+    if (!opts.length) return [];
+    const saved = [].concat(state.picks[slot.id] || []);
+    const out = opts.filter(r => saved.includes(r.id));
+    let i = out.length ? opts.indexOf(out[out.length - 1]) : (slot.offset % opts.length) - 1;
+    while (out.length < minPicks(opts)){
+      i = (i + 1) % opts.length;
+      if (!out.includes(opts[i])) out.push(opts[i]);
+    }
+    return opts.filter(r => out.includes(r)); // keep list order so the days read predictably
   }
 
   // ---- render ----
@@ -343,7 +354,7 @@
     builtKeto = isKeto();
     $('meal-plan').innerHTML = slots().map(slot => {
       const opts = options(slot);
-      const pi = pickedIndex(slot, opts);
+      const rot = rotation(slot, opts);
       const head = '<summary class="mp-head">' +
           '<span class="mp-head-main"><h3>'+slot.name+'</h3>'+(slot.time ? '<span class="mp-time">'+slot.time+'</span>' : '')+'</span>' +
           '<span class="mp-pick" data-pick="'+slot.id+'"></span>' +
@@ -354,15 +365,17 @@
       if (!opts.length){
         return '<details class="mp-meal" data-slot="'+slot.id+'"'+open+'>'+head+'<div class="mp-empty">No '+slot.pool+' options fit these settings yet. Try removing a filter.</div></details>';
       }
-      const few = opts.length < 4 ? '<div class="mp-few">Only '+opts.length+' option'+(opts.length === 1 ? '' : 's')+' fit your settings.</div>' : '';
+      const few = (opts.length < MIN_PICKS ? '<div class="mp-few">Only '+opts.length+' option'+(opts.length === 1 ? '' : 's')+' fit your settings, so the plan uses all of them.</div>' : '') +
+        '<div class="mp-rot-hint" data-rot-hint="'+slot.id+'">Tick at least '+minPicks(opts)+' to rotate through. Day 1 gets the first, day 2 the next, and so on.</div>';
       return '<details class="mp-meal" data-slot="'+slot.id+'"'+open+'>' + head + '<div class="mp-body">' + few +
-        '<div class="mp-grid" role="radiogroup" aria-label="'+slot.name+' options">' +
+        '<div class="mp-grid" role="group" aria-label="'+slot.name+' options">' +
           opts.map((r, i) => {
             const d = recipeDiet(r);
             const tags = d.vegan ? ['Vegan'] : d.veg ? ['Vegetarian'] : [];
             if (d.gf) tags.push('GF'); if (d.df && !d.vegan) tags.push('DF');
             return '<label class="mp-card">' +
-              '<input type="radio" class="sr-only" name="mp-'+slot.id+'" value="'+r.id+'"'+(i === pi ? ' checked' : '')+'>' +
+              '<input type="checkbox" class="sr-only" data-slot="'+slot.id+'" value="'+r.id+'"'+(rot.includes(r) ? ' checked' : '')+'>' +
+              '<span class="mp-tick" aria-hidden="true"></span>' +
               '<span class="mp-name">'+esc(r.name)+'</span>' +
               (tags.length ? '<span class="mp-tags">'+tags.map(t => '<span>'+t+'</span>').join('')+'</span>' : '') +
               '<span class="mp-items" data-items="'+slot.id+':'+r.id+'"></span>' +
@@ -388,7 +401,9 @@
   function renderPicks(){
     day(0).forEach(({ slot, recipe, s }) => {
       const el = document.querySelector('[data-pick="'+slot.id+'"]');
-      if (el) el.innerHTML = esc(recipe.name) + ' <span class="mp-pick-kcal">'+fmt(s.m.kcal)+' kcal · '+fmt(s.m.p)+' g P</span>';
+      if (!el) return;
+      const n = rotation(slot, options(slot)).length;
+      el.innerHTML = esc(recipe.name) + ' <span class="mp-pick-kcal">'+(n > 1 ? '+'+(n - 1)+' more · ' : '')+fmt(s.m.kcal)+' kcal · '+fmt(s.m.p)+' g P</span>';
     });
   }
 
@@ -446,7 +461,9 @@
     const entries = slots().map(slot => {
       const opts = options(slot);
       if (!opts.length) return null;
-      const r = opts[(pickedIndex(slot, opts) + d + (tt.rotate || 0)) % opts.length];
+      // In the full plan to goal, each phase shifts every meal by a different step, so the day combinations change.
+      const rot = rotation(slot, opts), k = slots().indexOf(slot);
+      const r = rot[(d + (tt.rotate || 0) * (4 + k)) % rot.length];
       return { slot, recipe: r, s: t ? scaled(r, mealKcal(tt, slot), mealProtein(tt, slot)) : current[slot.id][r.id] };
     }).filter(Boolean);
     if (state.treat){
@@ -685,7 +702,7 @@
     y += 10;
     const tips = [
       'Weigh yourself most mornings and compare weekly averages, not single days. Water and food weight swing 1–3 lb day to day.',
-      'Each phase has new targets and a new set of meals. Calories change because a ' + (base.kcal < base.tdee ? 'lighter' : 'heavier') + ' body burns ' + (base.kcal < base.tdee ? 'less' : 'more') + '. Move on when the weeks are up, even if the scale is a little ahead or behind.',
+      'Each phase has new targets and a new mix of your picked meals. Calories change because a ' + (base.kcal < base.tdee ? 'lighter' : 'heavier') + ' body burns ' + (base.kcal < base.tdee ? 'less' : 'more') + '. Move on when the weeks are up, even if the scale is a little ahead or behind.',
       'If your weekly average hasn\'t moved for 2 weeks, ' + (base.kcal < base.tdee ? 'drop' : 'add') + ' about 150 kcal a day and keep going.',
       'Keep protein high and keep lifting; that is what makes the weight you ' + (base.kcal < base.tdee ? 'lose come from fat' : 'gain go to muscle') + '.',
     ];
@@ -707,8 +724,19 @@
   // ---- wiring ----
   $('meal-plan').addEventListener('change', e => {
     const r = e.target;
-    if (r.type !== 'radio') return;
-    state.picks[r.name.slice(3)] = r.value;
+    if (r.type !== 'checkbox' || !r.dataset.slot) return;
+    const slot = slots().find(x => x.id === r.dataset.slot), opts = options(slot);
+    const ids = rotation(slot, opts).map(x => x.id);
+    const hint = document.querySelector('[data-rot-hint="'+slot.id+'"]');
+    if (!r.checked && ids.length <= minPicks(opts)){
+      r.checked = true; // keep the minimum
+      hint.classList.add('is-warn');
+      hint.textContent = 'Keep at least '+minPicks(opts)+' ticked. Tick another one first, then untick this.';
+      return;
+    }
+    state.picks[slot.id] = r.checked ? ids.concat(r.value) : ids.filter(id => id !== r.value);
+    hint.classList.remove('is-warn');
+    hint.textContent = state.picks[slot.id].length+' in rotation. Day 1 gets the first, day 2 the next, and so on.';
     save(); totals(); renderPicks();
   });
   document.querySelectorAll('input[name="mp-meals"]').forEach(r => r.addEventListener('change', () => { state.meals = Number(r.value); save(); build(); }));
