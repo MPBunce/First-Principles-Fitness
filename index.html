@@ -65,7 +65,13 @@
             </div>
           </label>
           <label id="h-metric" style="display:none;">HEIGHT (CM) <input class="field" type="number" id="t-cm" value="178" min="100" max="250"></label>
-          <label class="full">ACTIVITY LEVEL
+          <label class="full">ACTIVITY
+            <div class="seg" id="activity-mode">
+              <button type="button" data-v="simple" class="active">Quick pick</button>
+              <button type="button" data-v="detailed">Job + steps</button>
+            </div>
+          </label>
+          <label class="full" id="act-simple">ACTIVITY LEVEL
             <select class="field" id="t-activity">
               <option value="1.2">Sedentary — desk job, little exercise</option>
               <option value="1.375">Light — training 1–3 days/week</option>
@@ -73,6 +79,36 @@
               <option value="1.725">Very active — training 6–7 days/week</option>
               <option value="1.9">Extremely active — physical job + daily training</option>
             </select>
+          </label>
+          <div class="full act-detailed" id="act-detailed" hidden>
+            <label>YOUR JOB
+              <select class="field" id="t-job">
+                <option value="0">Desk or seated</option>
+                <option value="0.1" selected>On your feet (retail, teaching, nursing)</option>
+                <option value="0.2">Physical (trades, warehouse, farming)</option>
+              </select>
+            </label>
+            <label>DAILY STEPS
+              <select class="field" id="t-steps">
+                <option value="0">Under 4,000</option>
+                <option value="0.05">4,000–7,000</option>
+                <option value="0.1" selected>7,000–10,000</option>
+                <option value="0.15">10,000–13,000</option>
+                <option value="0.22">Over 13,000</option>
+              </select>
+            </label>
+            <label>WORKOUTS A WEEK
+              <select class="field" id="t-train">
+                <option value="0">None</option>
+                <option value="0.05">1–2</option>
+                <option value="0.1" selected>3–4</option>
+                <option value="0.15">5 or more</option>
+              </select>
+            </label>
+          </div>
+          <div class="full act-mult" id="act-mult"></div>
+          <label class="full" id="gw-label">GOAL WEIGHT (LB) <span style="font-weight:400;letter-spacing:0;">(optional, for a timeline)</span>
+            <input class="field" type="number" id="t-goalw" placeholder="e.g. 170" min="60" step="0.5">
           </label>
           <label class="full">BODY FAT % <span style="font-weight:400;letter-spacing:0;">(optional, if set, age and sex aren't used)</span>
             <input class="field" type="number" id="t-bf" placeholder="e.g. 18" min="3" max="60" step="0.5">
@@ -94,13 +130,15 @@
           <button type="button" data-v="keto">Keto</button>
         </div>
         <div id="macro-out"></div>
+        <div id="goal-out"></div>
       </div>
     </div>
 
     <h2 class="section-title">HOW THIS WORKS</h2>
     <div class="rules">
       <b>BMR</b> is what you'd burn lying in bed all day. It uses the Mifflin-St Jeor equation, or Katch-McArdle if you enter body fat, which is better for very lean or very heavy people.<br>
-      <b>TDEE</b> = BMR × activity multiplier. Most people overestimate their activity. If you're unsure, pick one level lower.<br>
+      <b>TDEE</b> = BMR × activity multiplier. Most people overestimate their activity. If you're unsure, pick one level lower. <b>Job + steps</b> builds the multiplier from your job, daily steps and workouts, which is usually closer than a single label because most of the calories you burn moving come from everyday activity, not the gym.<br>
+      <b>Timeline</b> assumes about 3,500 kcal per lb (7,700 per kg) of body weight. Real progress is bumpier and slows as you get closer, because a smaller body burns less, so recheck your numbers every 10 lb or so.<br>
       <b>Protein</b> is set to 1 g per lb of bodyweight when cutting or recomping (to hold onto muscle) and 0.8 g/lb otherwise. <b>Fat</b> is 25% of calories. <b>Carbs</b> fill the rest and fuel your training.<br>
       <b>Keto</b> keeps protein the same, caps carbs at about 40 g net a day (total carbs minus fiber, about 60 g total), and fills the rest with fat. It works for fat loss because it makes some people less hungry, not because of anything special about ketosis: calories still decide the result. Expect lifting performance to dip for the first 2–3 weeks while you adapt.<br>
       <b>Rate of change:</b> aim to lose about 0.5–1% of bodyweight per week, or gain about 0.25–0.5%. Faster than that usually means losing muscle or gaining extra fat.
@@ -152,10 +190,38 @@
         <span class="mp-control-label" id="mp-diet-lbl">Dietary needs</span>
         <div class="mp-pills" role="group" aria-labelledby="mp-diet-lbl">
           <label><input type="checkbox" class="sr-only" data-diet="veg"><span>Vegetarian</span></label>
+          <label><input type="checkbox" class="sr-only" data-diet="pesc"><span>Pescatarian</span></label>
           <label><input type="checkbox" class="sr-only" data-diet="vegan"><span>Vegan</span></label>
           <label><input type="checkbox" class="sr-only" data-diet="df"><span>Dairy free</span></label>
           <label><input type="checkbox" class="sr-only" data-diet="gf"><span>Gluten free</span></label>
+          <label><input type="checkbox" class="sr-only" data-diet="nf"><span>Nut free</span></label>
         </div>
+      </div>
+      <div class="mp-control">
+        <span class="mp-control-label" id="mp-exclude-lbl">Leave out</span>
+        <div class="mp-pills mp-pills-x" role="group" aria-labelledby="mp-exclude-lbl">
+          <label><input type="checkbox" class="sr-only" data-exclude="fish"><span>Fish &amp; seafood</span></label>
+          <label><input type="checkbox" class="sr-only" data-exclude="pork"><span>Pork</span></label>
+          <label><input type="checkbox" class="sr-only" data-exclude="beef"><span>Beef</span></label>
+          <label><input type="checkbox" class="sr-only" data-exclude="poultry"><span>Poultry</span></label>
+          <label><input type="checkbox" class="sr-only" data-exclude="eggs"><span>Eggs</span></label>
+          <label><input type="checkbox" class="sr-only" data-exclude="soy"><span>Soy</span></label>
+        </div>
+      </div>
+      <div class="mp-control">
+        <span class="mp-control-label" id="mp-treat-lbl">Treats (80/20)</span>
+        <div class="mp-pills" role="radiogroup" aria-labelledby="mp-treat-lbl">
+          <label><input type="radio" class="sr-only" name="mp-treat" value="0"><span>None</span></label>
+          <label><input type="radio" class="sr-only" name="mp-treat" value="10"><span>10%</span></label>
+          <label><input type="radio" class="sr-only" name="mp-treat" value="20"><span>20%</span></label>
+        </div>
+      </div>
+      <div class="mp-control">
+        <span class="mp-control-label">Refeed day</span>
+        <div class="mp-pills">
+          <label><input type="checkbox" class="sr-only" id="mp-refeed"><span>Include a refeed</span></label>
+        </div>
+        <span class="mp-hint" id="mp-refeed-hint"></span>
       </div>
     </div>
     <div class="mp-section">
@@ -163,12 +229,28 @@
     <div class="weeks-note" id="mp-note" style="margin:12px 0;"></div>
     <div class="mp-totals" id="mp-totals" aria-live="polite"></div>
     <div id="meal-plan" data-no-persist></div>
+    <div class="mp-treat" id="mp-treat-card" hidden></div>
     <div class="mp-actions">
       <button type="button" id="mp-pdf" class="seg-btn">Download 4-day meal plan (PDF)</button>
       <button type="button" id="mp-copy" class="seg-btn seg-btn-ghost">Copy plan as text</button>
       <span id="mp-pdf-status" class="weeks-note" style="margin:0;">Day 1 uses your picks. Days 2–4 rotate through the other options. Both include a shopping list.</span>
     </div>
     <div class="fine" style="margin-top:12px;">Green totals are within 5% of your target. Weights are raw, dry, or as bought, before cooking. Herbs, spices, hot sauce, and non-starchy vegetables can be added freely.</div>
+    </div>
+
+    <h2 class="section-title">BUILD YOUR OWN DAY</h2>
+    <div class="card byo" data-no-persist>
+      <div class="weeks-note" style="margin-top:0;">Rather pick your own foods? Add them to each meal with an amount and watch the day add up against your targets. Weights are raw, dry, or as bought.</div>
+      <div class="byo-actions">
+        <button type="button" id="byo-from-plan" class="seg-btn seg-btn-ghost">Start from my meal plan</button>
+        <button type="button" id="byo-copy" class="seg-btn seg-btn-ghost">Copy as text</button>
+        <button type="button" id="byo-clear" class="link-btn">Clear</button>
+        <span id="byo-status" class="weeks-note" style="margin:0;" role="status"></span>
+      </div>
+      <div class="byo-totals" id="byo-totals" aria-live="polite"></div>
+      <div class="byo-left" id="byo-left"></div>
+      <div id="byo-meals"></div>
+      <datalist id="byo-foods"></datalist>
     </div>
 
     <h2 class="section-title">FOOD LIST</h2>
@@ -179,9 +261,11 @@
         <select id="fl-diet" aria-label="Dietary needs">
           <option value="">Any diet</option>
           <option value="veg">Vegetarian</option>
+          <option value="pesc">Pescatarian</option>
           <option value="vegan">Vegan</option>
           <option value="df">Dairy free</option>
           <option value="gf">Gluten free</option>
+          <option value="nf">Nut free</option>
         </select>
         <span class="fl-count" id="fl-count" aria-live="polite"></span>
       </div>
@@ -664,6 +748,7 @@
 <script src="js/foods.js"></script>
 <script src="js/meal-plan.js"></script>
 <script src="js/food-list.js"></script>
+<script src="js/build-day.js"></script>
 <script src="js/gslp-builder.js"></script>
 <script src="js/starting-weights.js"></script>
 <script src="js/persist.js"></script>

@@ -1,6 +1,6 @@
 // ---- meal plan: options per meal, portions scaled to the TDEE targets ----
 (function(){
-  const { FOODS, CATS, diet } = window.IB_FOODS;
+  const { FOODS, CATS, GROUPS, inGroup, diet } = window.IB_FOODS;
 
   // Recipe pools. Base amounts are a starting shape; scaled() resizes them to each person's targets.
   // Diet labels (vegetarian, vegan, dairy free, gluten free) come from the ingredients, see recipeDiet().
@@ -111,7 +111,11 @@
     '16:8': { label:'16:8', slots:[['ifFirst','12 pm'],['ifSnack','3:30 pm'],['ifLast','7:30 pm']], hours:'12 pm to 8 pm' },
     '18:6': { label:'18:6', slots:[['ifFirst','2 pm'],['ifLast','7:30 pm']], hours:'2 pm to 8 pm' },
   };
-  const DIETS = [['veg','Vegetarian'],['vegan','Vegan'],['df','Dairy free'],['gf','Gluten free']];
+  const DIETS = [['veg','Vegetarian'],['pesc','Pescatarian'],['vegan','Vegan'],['df','Dairy free'],['gf','Gluten free'],['nf','Nut free']];
+  const EXCLUDABLE = ['fish','pork','beef','poultry','eggs','soy'];
+  // Treat ideas by rough calories, for the 80/20 budget. Keto gets low-carb ones.
+  const TREATS = [[140,'a scoop of ice cream'],[150,'a beer or a glass of wine'],[200,'two cookies'],[230,'a chocolate bar'],[285,'a slice of pizza'],[350,'a small order of fries'],[450,'a slice of cake']];
+  const TREATS_KETO = [[110,'a square of 85% dark chocolate and some berries'],[150,'a glass of dry wine'],[200,'pork rinds with dip'],[300,'a cheese plate'],[400,'a bunless burger with cheese']];
 
   // The main protein source in each recipe. These scale to hit the meal's protein share;
   // everything else scales to fill the rest of the meal's calories.
@@ -127,7 +131,8 @@
   const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 
   // ---- state (saved separately from the page-wide persist script, because this DOM is rebuilt) ----
-  const state = { meals:3, snacks:1, window:'any', diet:{ veg:false, vegan:false, df:false, gf:false }, picks:{} };
+  const state = { meals:3, snacks:1, window:'any', treat:0, refeed:false, diet:{ veg:false, pesc:false, vegan:false, df:false, gf:false, nf:false },
+    exclude:{ fish:false, pork:false, beef:false, poultry:false, eggs:false, soy:false }, picks:{} };
   try {
     const saved = JSON.parse(localStorage.getItem(STORE));
     if (saved){
@@ -135,6 +140,9 @@
       if ([0,1,2].includes(saved.snacks)) state.snacks = saved.snacks;
       if (saved.window === 'any' || WINDOWS[saved.window]) state.window = saved.window;
       Object.assign(state.diet, saved.diet || {});
+      Object.assign(state.exclude, saved.exclude || {});
+      if ([0,10,20].includes(saved.treat)) state.treat = saved.treat;
+      state.refeed = !!saved.refeed;
       Object.assign(state.picks, saved.picks || {});
     }
   } catch(e){}
@@ -154,10 +162,14 @@
       const fd = diet(FOODS[key]);
       Object.keys(d).forEach(k => { d[k] = d[k] && fd[k]; });
       return d;
-    }, { veg:true, vegan:true, df:true, gf:true });
+    }, { veg:true, pesc:true, vegan:true, df:true, gf:true, nf:true });
   }
 
-  const fits = r => { const d = recipeDiet(r); return DIETS.every(([k]) => !state.diet[k] || d[k]); };
+  const fits = r => {
+    const d = recipeDiet(r);
+    if (!DIETS.every(([k]) => !state.diet[k] || d[k])) return false;
+    return !r.items.some(([key]) => EXCLUDABLE.some(g => state.exclude[g] && inGroup(FOODS[key], g)));
+  };
 
   // Round to something you can actually measure, then recompute macros from the rounded amounts.
   function roundAmount(key, amt){
@@ -236,6 +248,16 @@
   // Daily targets in the same shape as a meal's macros (on keto, the carb figure is the net-carb cap).
   const targetMacros = t => ({ kcal:t.kcal, p:t.protein, c: isKeto() ? (t.netCarbs || 40) : t.carbs, f:t.fat, fb:0 });
   const macroLine = m => fmt(m.kcal)+' kcal · '+fmt(m.p)+' g P · '+carbText(m)+' · '+fmt(m.f)+' g F';
+  // Refeed: one day at maintenance with the extra calories mostly from carbs. Only makes sense in a deficit.
+  const refeedAvailable = () => { const t = window.ibTargets; return !!(t && t.tdee && t.tdee - t.kcal >= 100 && !isKeto()); };
+  const refeedTargets = t => Object.assign({}, t, { kcal: t.tdee, carbs: t.carbs + (t.tdee - t.kcal) / 4, refeed: true });
+  // Treat budget (80/20): a share of calories set aside for anything; meals shrink to fit, protein stays.
+  function treatMacros(t){
+    const k = t.kcal * state.treat / 100;
+    return isKeto() ? { kcal:k, p:k*0.05/4, c:k*0.05/4, f:k*0.9/9, fb:0 } : { kcal:k, p:k*0.05/4, c:k*0.5/4, f:k*0.45/9, fb:0 };
+  }
+  const mealKcal = (t, slot) => (t.kcal - treatMacros(t).kcal) * slot.share;
+  const mealProtein = (t, slot) => (t.protein - treatMacros(t).p) * slot.share;
   const isKeto = () => (window.ibTargets ? window.ibTargets.style : window.ibMacroStyle) === 'keto';
   const targets = () => window.ibTargets || (isKeto() ? SAMPLE_KETO : SAMPLE);
 
@@ -273,6 +295,12 @@
     document.querySelectorAll('input[name="mp-snacks"]').forEach(r => { r.checked = Number(r.value) === state.snacks; });
     document.querySelectorAll('input[data-diet]').forEach(c => { c.checked = !!state.diet[c.dataset.diet]; });
     document.querySelectorAll('input[name="mp-window"]').forEach(r => { r.checked = r.value === state.window; });
+    document.querySelectorAll('input[data-exclude]').forEach(c => { c.checked = !!state.exclude[c.dataset.exclude]; });
+    document.querySelectorAll('input[name="mp-treat"]').forEach(r => { r.checked = Number(r.value) === state.treat; });
+    const rf = $('mp-refeed'), canRefeed = refeedAvailable();
+    rf.checked = state.refeed && canRefeed; rf.disabled = !canRefeed;
+    rf.closest('.mp-control').classList.toggle('is-disabled', !canRefeed);
+    $('mp-refeed-hint').textContent = canRefeed ? 'Day 4 of the printable plan' : (isKeto() ? 'Not used with keto' : 'Only on a calorie deficit');
     document.querySelectorAll('input[name="mp-style"]').forEach(r => { r.checked = r.value === (isKeto() ? 'keto' : 'balanced'); });
     // Fasting windows fix the meal pattern, so the meal/snack counts don't apply.
     const fasting = !!WINDOWS[state.window];
@@ -342,12 +370,12 @@
     const t = targets();
     current = {};
     slots().forEach(slot => {
-      const kcal = t.kcal * slot.share;
+      const kcal = mealKcal(t, slot);
       const tgt = document.querySelector('[data-target="'+slot.id+'"]');
       if (tgt) tgt.textContent = 'target ≈ ' + fmt(kcal) + ' kcal';
       current[slot.id] = {};
       options(slot).forEach(r => {
-        const s = scaled(r, kcal, t.protein * slot.share);
+        const s = scaled(r, kcal, mealProtein(t, slot));
         current[slot.id][r.id] = s;
         const key = slot.id+':'+r.id;
         const it = document.querySelector('[data-items="'+key+'"]');
@@ -358,7 +386,15 @@
         }
       });
     });
-    const split = slots().map(s => Math.round(s.share * 100) + '% ' + s.name.toLowerCase()).join(', ');
+    const tm = treatMacros(t);
+    const treatEl = $('mp-treat-card');
+    if (treatEl){
+      treatEl.hidden = !state.treat;
+      if (state.treat) treatEl.innerHTML = '<div class="mp-treat-head"><h3>Treat</h3><span class="mp-target">≈ '+fmt(tm.kcal)+' kcal, any time</span></div>' +
+        '<div class="mp-treat-body">'+state.treat+'% of your calories is set aside for whatever you enjoy, and your meals are a little smaller to make room. '+
+        'Ideas around that size: '+treatIdeas(tm.kcal)+'. Protein still comes from your meals.</div>';
+    }
+    const split = slots().map(s => Math.round(s.share * 100) + '% ' + s.name.toLowerCase()).join(', ') + (state.treat ? ', plus a '+state.treat+'% treat' : '');
     const notes = [];
     notes.push(t.sample
       ? 'Showing a sample 2,300 kcal day. Set your numbers in the <a href="#tdee" data-goto="tdee">TDEE calculator</a> and every portion resizes to fit them.'
@@ -378,14 +414,29 @@
   }
 
   // The day as picked on screen, or shifted by `d` for days 2-4 of the printable plan.
-  function day(d){
-    return slots().map(slot => {
+  function day(d, t){
+    const tt = t || targets();
+    const entries = slots().map(slot => {
       const opts = options(slot);
       if (!opts.length) return null;
       const r = opts[(pickedIndex(slot, opts) + d) % opts.length];
-      return { slot, recipe: r, s: current[slot.id][r.id] };
+      return { slot, recipe: r, s: t ? scaled(r, mealKcal(tt, slot), mealProtein(tt, slot)) : current[slot.id][r.id] };
     }).filter(Boolean);
+    if (state.treat){
+      const tm = treatMacros(tt);
+      entries.push({ slot:{ id:'treat', name:'Treat', label:'Treat' }, recipe:{ name:'Anything you enjoy' },
+        s:{ items:[], m:tm }, note:'About '+fmt(tm.kcal)+' kcal, e.g. '+treatIdeas(tm.kcal) });
+    }
+    return entries;
   }
+
+  function treatIdeas(kcal){
+    const list = (isKeto() ? TREATS_KETO : TREATS).filter(([k]) => k <= kcal * 1.15);
+    const pick = (list.length ? list : (isKeto() ? TREATS_KETO : TREATS).slice(0, 1)).slice(-3).reverse();
+    return pick.map(([k, name]) => name + ' (~' + k + ')').join(', ');
+  }
+
+  const entryDetail = e => e.note || e.s.items.map(itemText).join(', ');
 
   const sumOf = entries => entries.reduce((m, { s }) => {
     m.kcal += s.m.kcal; m.p += s.m.p; m.c += s.m.c; m.f += s.m.f; m.fb += s.m.fb; return m;
@@ -406,19 +457,25 @@
 
   // ---- 4-day plan + shopping list (shared by the PDF and copy-as-text) ----
   function plan(){
-    const days = [0,1,2,3].map(day);
+    const t = targets();
+    const refeed = state.refeed && refeedAvailable();
+    const days = [0,1,2,3].map(d => day(d, d === 3 && refeed ? refeedTargets(t) : t));
+    days.refeedDay = refeed ? 3 : -1;
     const byFood = {};
     days.flat().forEach(({ s }) => s.items.forEach(([k, a]) => { byFood[k] = (byFood[k] || 0) + a; }));
     const shopping = Object.keys(CATS).map(cat => [
       CATS[cat],
       Object.keys(byFood).filter(k => FOODS[k].cat === cat).map(k => amountText(k, byFood[k])),
     ]).filter(([, rows]) => rows.length);
-    return { days, shopping };
+    return { days, shopping, refeed };
   }
 
   function dietSummary(){
     const on = DIETS.filter(([k]) => state.diet[k]).map(([, label]) => label.toLowerCase());
+    const out = EXCLUDABLE.filter(g => state.exclude[g]).map(g => GROUPS[g].label.toLowerCase());
+    if (out.length) on.push('no ' + out.join(', no '));
     if (isKeto()) on.unshift('keto');
+    if (state.treat) on.push(state.treat + '% treats');
     if (WINDOWS[state.window]) on.push(WINDOWS[state.window].label + ' fasting, eating ' + WINDOWS[state.window].hours);
     return on.length ? on.join(', ') : '';
   }
@@ -432,10 +489,10 @@
     if (dietSummary()) L.push('Plan settings: ' + dietSummary());
     L.push('Weights are raw, dry, or as bought, before cooking.');
     days.forEach((entries, d) => {
-      L.push('', 'DAY ' + (d + 1));
-      entries.forEach(({ slot, recipe, s }) => {
-        L.push(slot.label + ': ' + recipe.name + ' (' + macroLine(s.m) + ')');
-        L.push('  ' + s.items.map(itemText).join(', '));
+      L.push('', 'DAY ' + (d + 1) + (d === days.refeedDay ? ': REFEED DAY (maintenance calories, extra carbs)' : ''));
+      entries.forEach(e => {
+        L.push(e.slot.label + ': ' + e.recipe.name + ' (' + macroLine(e.s.m) + ')');
+        L.push('  ' + entryDetail(e));
       });
       L.push('Day total: ' + macroLine(sumOf(entries)));
     });
@@ -489,15 +546,16 @@
 
     days.forEach((entries, d) => {
       // Keep a whole day together when it fits on a fresh page.
-      const est = 34 + entries.reduce((h, x) => h + 30 + 12 * doc.splitTextToSize(x.s.items.map(itemText).join(', '), CW - 12).length, 0) + 24;
+      const est = 34 + entries.reduce((h, x) => h + 30 + 12 * doc.splitTextToSize(entryDetail(x), CW - 12).length, 0) + 24;
       ensure(Math.min(est, H - M * 2 - 20));
       doc.setFillColor(...ACCENT); doc.roundedRect(M, y, CW, 22, 6, 6, 'F');
       doc.setFont('helvetica','bold'); doc.setFontSize(12); doc.setTextColor(255,255,255);
-      doc.text('DAY ' + (d + 1), M + 10, y + 15);
+      doc.text('DAY ' + (d + 1) + (d === days.refeedDay ? '  ·  REFEED DAY (maintenance calories, extra carbs)' : ''), M + 10, y + 15);
       y += 34;
 
-      entries.forEach(({ slot, recipe, s }) => {
-        const lines = doc.splitTextToSize(s.items.map(itemText).join(', '), CW - 12);
+      entries.forEach(e => {
+        const { slot, recipe, s } = e;
+        const lines = doc.splitTextToSize(entryDetail(e), CW - 12);
         ensure(30 + lines.length * 12);
         doc.setFont('helvetica','bold'); doc.setFontSize(9); doc.setTextColor(...ACCENT);
         doc.text(slot.label.toUpperCase(), M, y);
@@ -574,6 +632,13 @@
   }));
   $('mp-pdf').addEventListener('click', downloadPDF);
   $('mp-copy').addEventListener('click', copyText);
+  document.querySelectorAll('input[data-exclude]').forEach(c => c.addEventListener('change', () => {
+    state.exclude[c.dataset.exclude] = c.checked; save(); build();
+  }));
+  document.querySelectorAll('input[name="mp-treat"]').forEach(r => r.addEventListener('change', () => {
+    state.treat = Number(r.value); save(); update();
+  }));
+  $('mp-refeed').addEventListener('change', e => { state.refeed = e.target.checked; save(); });
   document.querySelectorAll('input[name="mp-window"]').forEach(r => r.addEventListener('change', () => {
     state.window = r.value; renderControls(); save(); build();
   }));
@@ -587,7 +652,7 @@
     if (isKeto() !== builtKeto) build(); else update();
   });
 
-  window.__ibMealPlan = { downloadPDF, planText, POOLS, recipeDiet, state, scaled, slots, options };
+  window.__ibMealPlan = { downloadPDF, planText, POOLS, recipeDiet, state, scaled, slots, options, day, targets };
 
   renderControls();
   build();

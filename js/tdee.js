@@ -1,7 +1,7 @@
 // ---- TDEE calculator ----
 (function(){
   const $ = id => document.getElementById(id);
-  const state = { units:'imperial', sex:'m', goal:'maintain', style:'balanced' };
+  const state = { units:'imperial', sex:'m', goal:'maintain', style:'balanced', actMode:'simple' };
   const KETO_NET_CARBS = 40; // net carbs (total minus fiber) the meal planner stays under
   const KETO_CARBS = 60;     // g/day total carbs incl. fiber, used for the calorie math
   const GOALS = [
@@ -23,17 +23,21 @@
   }
 
   function switchUnits(){
-    const w = parseFloat($('t-weight').value);
+    const w = parseFloat($('t-weight').value), gw = parseFloat($('t-goalw').value);
     if (state.units === 'metric'){
       if (w) $('t-weight').value = Math.round(w / 2.20462 * 10) / 10;
+      if (gw) $('t-goalw').value = Math.round(gw / 2.20462 * 10) / 10;
       const inches = (parseFloat($('t-ft').value)||0) * 12 + (parseFloat($('t-in').value)||0);
       if (inches) $('t-cm').value = Math.round(inches * 2.54);
     } else {
       if (w) $('t-weight').value = Math.round(w * 2.20462);
+      if (gw) $('t-goalw').value = Math.round(gw * 2.20462);
       const cm = parseFloat($('t-cm').value);
       if (cm){ const inches = Math.round(cm / 2.54); $('t-ft').value = Math.floor(inches/12); $('t-in').value = inches % 12; }
     }
     $('w-label').firstChild.textContent = state.units === 'metric' ? 'WEIGHT (KG) ' : 'WEIGHT (LB) ';
+    $('gw-label').firstChild.textContent = state.units === 'metric' ? 'GOAL WEIGHT (KG) ' : 'GOAL WEIGHT (LB) ';
+    $('t-goalw').placeholder = state.units === 'metric' ? 'e.g. 77' : 'e.g. 170';
     $('h-imperial').style.display = state.units === 'metric' ? 'none' : '';
     $('h-metric').style.display = state.units === 'metric' ? '' : 'none';
   }
@@ -51,7 +55,14 @@
       kg = parseFloat($('t-weight').value) / 2.20462;
       cm = ((parseFloat($('t-ft').value)||0) * 12 + (parseFloat($('t-in').value)||0)) * 2.54;
     }
-    const act = parseFloat($('t-activity').value);
+    // Activity multiplier: a single label, or built from job + steps + workouts.
+    const detailed = state.actMode === 'detailed';
+    $('act-simple').hidden = detailed; $('act-detailed').hidden = !detailed;
+    const act = detailed
+      ? 1.2 + parseFloat($('t-job').value) + parseFloat($('t-steps').value) + parseFloat($('t-train').value)
+      : parseFloat($('t-activity').value);
+    const actName = act < 1.3 ? 'sedentary' : act < 1.45 ? 'lightly active' : act < 1.62 ? 'moderately active' : act < 1.8 ? 'very active' : 'extremely active';
+    $('act-mult').textContent = 'Activity multiplier ×' + act.toFixed(2) + ' (' + actName + ')';
     const bf = parseFloat($('t-bf').value);
 
     const results = $('macro-out').closest('.card');
@@ -62,6 +73,7 @@
       $('r-bmr').textContent = '—'; $('r-tdee').textContent = '—';
       $('goal-list').innerHTML = '';
       $('macro-out').innerHTML = '<div class="placeholder">Fill in age, weight and height to see your numbers.</div>';
+      $('goal-out').innerHTML = '';
       saveTargets(null);
       return;
     }
@@ -101,7 +113,37 @@
       '</table>' +
       (kcal < floor ? '<div class="warn">That\'s below ~'+floor.toLocaleString()+' kcal. Very low intakes are hard to sustain and cost muscle, so consider a smaller deficit with more activity.</div>' : '');
 
-    saveTargets({ kcal, protein, carbs, fat, goal: goal.name, style: state.style, netCarbs: keto ? KETO_NET_CARBS : null });
+    $('goal-out').innerHTML = goalOut(kg, cm, goal);
+    saveTargets({ kcal, protein, carbs, fat, tdee, goal: goal.name, style: state.style, netCarbs: keto ? KETO_NET_CARBS : null });
+  }
+
+  // Healthy-weight range (BMI 18.5-24.9) and a rough timeline to the goal weight.
+  function goalOut(kg, cm, goal){
+    const metric = state.units === 'metric';
+    const show = k => metric ? (Math.round(k * 10) / 10) + ' kg' : Math.round(k * 2.20462) + ' lb';
+    const m = cm / 100, bmi = kg / (m * m);
+    const lo = 18.5 * m * m, hi = 24.9 * m * m;
+    const out = ['<div class="go-row"><span class="go-lbl">HEALTHY WEIGHT RANGE</span><span><b>'+show(lo)+' – '+show(hi)+'</b> for your height · your BMI is '+bmi.toFixed(1)+'</span></div>'];
+    const gwRaw = parseFloat($('t-goalw').value);
+    if (gwRaw > 0){
+      const gkg = metric ? gwRaw : gwRaw / 2.20462;
+      const diff = gkg - kg; // + means gaining
+      const perWeekKg = goal.delta * 7 / 7700;
+      let msg;
+      if (Math.abs(diff) < 0.5) msg = 'You\'re already at your goal weight. Maintain or recomp from here.';
+      else if (goal.delta === 0) msg = 'Maintaining keeps your weight about where it is. Pick a cut or bulk to move toward '+show(gkg)+'.';
+      else if (Math.sign(diff) !== Math.sign(perWeekKg)) msg = 'Your goal weight is '+(diff < 0 ? 'below' : 'above')+' your current weight, but '+goal.name.toLowerCase()+' '+(perWeekKg < 0 ? 'loses' : 'gains')+' weight. Pick a '+(diff < 0 ? 'cut' : 'bulk')+' instead.';
+      else {
+        const weeks = Math.abs(diff / perWeekKg);
+        const when = new Date(Date.now() + weeks * 7 * 864e5).toLocaleDateString(undefined, { month:'long', year:'numeric' });
+        msg = '<b>About '+Math.round(weeks)+' weeks</b> to reach '+show(gkg)+' at '+(metric ? Math.abs(perWeekKg).toFixed(2)+' kg' : (Math.abs(perWeekKg) * 2.20462).toFixed(1)+' lb')+' a week, so around <b>'+when+'</b>.' +
+          (goal.id === 'recomp' ? ' A recomp loses slowly on purpose, since the aim is fat loss while you build muscle.' : '');
+      }
+      if (gkg < lo) msg += ' <span class="go-warn">That goal is below the healthy range for your height.</span>';
+      out.push('<div class="go-row"><span class="go-lbl">TIMELINE</span><span>'+msg+'</span></div>');
+    }
+    out.push('<div class="go-fine">BMI doesn\'t account for muscle, so lifters often sit above the range while lean. Treat it as a rough guide.</div>');
+    return '<div class="goal-out">'+out.join('')+'</div>';
   }
 
   function saveTargets(t){
@@ -120,7 +162,8 @@
   wireSeg('units', 'units', switchUnits);
   wireSeg('sex', 'sex');
   wireSeg('macro-style', 'style');
+  wireSeg('activity-mode', 'actMode');
   window.ibMacroStyle = state.style;
-  ['t-age','t-weight','t-ft','t-in','t-cm','t-activity','t-bf'].forEach(id=>$(id).addEventListener('input', calc));
+  ['t-age','t-weight','t-ft','t-in','t-cm','t-activity','t-bf','t-job','t-steps','t-train','t-goalw'].forEach(id=>$(id).addEventListener('input', calc));
   calc();
 })();

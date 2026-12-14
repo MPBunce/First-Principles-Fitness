@@ -124,16 +124,34 @@
   };
   Object.entries(FIBER).forEach(([k, v]) => { FOODS[k].fb = v; });
 
-  // Diet labels for one food, from its flags.
+  Object.keys(FOODS).forEach(k => { FOODS[k].key = k; });
+
+  // Groups people commonly leave out (dislikes, allergies, religion). Used by "Leave out" and by
+  // the pescatarian and nut-free labels.
+  const GROUPS = {
+    fish:     { label:'Fish & seafood', foods:['salmon','cod','shrimp','tuna'] },
+    pork:     { label:'Pork',           foods:['pork','bacon'] },
+    beef:     { label:'Beef',           foods:['beef93','beef80','sirloin','jerky'] },
+    poultry:  { label:'Poultry',        foods:['chicken','thigh','turkey93','deliturkey'] },
+    eggs:     { label:'Eggs',           foods:['egg','eggwhites','lightmayo'] },
+    soy:      { label:'Soy',            foods:['tofu','tempeh','edamame','soymilk','tamari'] },
+    peanuts:  { label:'Peanuts',        foods:['pb'] },
+    treenuts: { label:'Tree nuts',      foods:['almonds','walnuts','cashews'] },
+  };
+  const inGroup = (food, g) => GROUPS[g].foods.includes(food.key);
+
+  // Diet labels for one food, from its flags and groups.
   function diet(food){
     const x = food.x;
     return {
       veg:   !x.includes('m'),
+      pesc:  !x.includes('m') || inGroup(food, 'fish'),
       vegan: !/[mdeh]/.test(x),
       df:    !x.includes('d'),
       gf:    !x.includes('g'),
+      nf:    !inGroup(food, 'peanuts') && !inGroup(food, 'treenuts'),
     };
   }
 
-  window.IB_FOODS = { FOODS, CATS, diet };
+  window.IB_FOODS = { FOODS, CATS, GROUPS, inGroup, diet };
 })();

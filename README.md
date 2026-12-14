@@ -2,8 +2,8 @@
 
 A static, single-page fitness help site with three tabs:
 
-- **TDEE Calculator**: BMR and maintenance calories (Mifflin-St Jeor, or Katch-McArdle when body fat is entered), calorie targets for each goal, and a macro split.
-- **Food Recs**: a meal planner sized to your calculator targets (balanced or keto, 2–4 meals and 0–2 snacks or a 16:8 / 18:6 fasting window, vegetarian / vegan / dairy-free / gluten-free filters, collapsible meals with several options each), a printable 4-day plan with a shopping list (PDF or plain text), a searchable food list, and nutrition habits.
+- **TDEE Calculator**: BMR and maintenance calories (Mifflin-St Jeor, or Katch-McArdle when body fat is entered), activity from a quick pick or from job + daily steps + workouts, calorie targets for each goal, balanced or keto macros, a healthy weight range, and a timeline to an optional goal weight.
+- **Food Recs**: a meal planner sized to your calculator targets (balanced or keto, 2–4 meals and 0–2 snacks or a 16:8 / 18:6 fasting window, vegetarian / pescatarian / vegan / dairy-free / gluten-free / nut-free filters, leave out fish, pork, beef, poultry, eggs or soy, 80/20 treats, an optional refeed day), a printable 4-day plan with a shopping list (PDF or plain text), build-your-own-day, a searchable food list, and nutrition habits.
 - **Lifting Program**: the Greyskull LP program builder. Set starting weights and increments, choose accessory work, and export a printable PDF or Excel workbook.
 
 ## Live Site
@@ -23,6 +23,7 @@ A static site that runs entirely in the browser. There's nothing to install and 
 - `js/foods.js`: shared food table (nutrition, aisle, diet flags)
 - `js/meal-plan.js`: meal planner, 4-day PDF and copy-as-text
 - `js/food-list.js`: searchable, sortable food list
+- `js/build-day.js`: build your own day from the food table
 - `js/gslp-builder.js`: Greyskull LP builder plus PDF and Excel export
 - `js/starting-weights.js`: suggested starting weights from bodyweight
 - `js/persist.js`: saves inputs in the browser (`localStorage`)

@@ -1,7 +1,7 @@
 // ---- remember inputs in this browser ----
 (function(){
   const KEY = 'ironbasics:v1';
-  const TOGGLES = ['units','sex','macro-style','program-mode','daily-method','upper-focus'];
+  const TOGGLES = ['units','sex','macro-style','activity-mode','program-mode','daily-method','upper-focus'];
   const fields = () => Array.from(document.querySelectorAll('input, select')).filter(el=>el.type !== 'button' && !el.closest('[data-no-persist]'));
   const isToggle = el => el.type === 'checkbox' || el.type === 'radio';
   const keyOf = el => el.id || Object.entries(el.dataset).map(([k,v])=>k+'='+v).join('|');
