@@ -37,6 +37,7 @@
   }
 
   const fmt = n => Math.round(n).toLocaleString();
+  let hasResults = false;
 
   function calc(){
     const age = parseFloat($('t-age').value);
@@ -51,7 +52,11 @@
     const act = parseFloat($('t-activity').value);
     const bf = parseFloat($('t-bf').value);
 
+    const results = $('macro-out').closest('.card');
     if (!(age > 0 && kg > 0 && cm > 0)){
+      // A field is blank, usually mid-edit. Keep the last results on screen (dimmed) rather than
+      // clearing them: collapsing the panel shrinks the page and makes the form jump while typing.
+      if (hasResults){ results.classList.add('stale'); return; }
       $('r-bmr').textContent = '—'; $('r-tdee').textContent = '—';
       $('goal-list').innerHTML = '';
       $('macro-out').innerHTML = '<div class="placeholder">Fill in age, weight and height to see your numbers.</div>';
@@ -59,6 +64,8 @@
       return;
     }
 
+    hasResults = true;
+    results.classList.remove('stale');
     const bmr = (bf > 0 && bf < 70)
       ? 370 + 21.6 * kg * (1 - bf/100)
       : 10*kg + 6.25*cm - 5*age + (state.sex === 'm' ? 5 : -161);

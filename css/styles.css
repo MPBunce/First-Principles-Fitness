@@ -566,3 +566,6 @@ input[type=number], select.field, input.field, .num-field select, .duration-cont
   #fl-table td:first-child{min-width:96px;}
   #fl-table td .dt{display:none;}
 }
+
+/* TDEE results kept on screen while a field is blank mid-edit */
+.card.stale{opacity:.5;transition:opacity .15s;}
