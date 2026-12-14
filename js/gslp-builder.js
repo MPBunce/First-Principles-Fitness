@@ -301,28 +301,28 @@ function generatePDF(shouldDownload = true){
     if (y + h > 740){ newPage(); }
   }
   function header(title, sub){
-    doc.setFillColor(40,40,40);
+    doc.setFillColor(94,122,76);
     doc.rect(0,0,pageW,64,'F');
-    doc.setTextColor(235,219,178);
+    doc.setTextColor(251,249,244);
     doc.setFont('helvetica','bold');
     doc.setFontSize(17);
     doc.text(title, marginX, 30);
     doc.setFont('helvetica','normal');
     doc.setFontSize(9.5);
-    doc.setTextColor(168,153,132);
+    doc.setTextColor(223,230,212);
     doc.text(sub, marginX, 46);
-    doc.setTextColor(40,40,40);
+    doc.setTextColor(47,58,44);
     y = 84;
   }
 
   // ---- Cover / rules page ----
-  doc.setFillColor(40,40,40);
+  doc.setFillColor(243,239,230);
   doc.rect(0,0,pageW,792,'F');
-  doc.setTextColor(251,73,52);
+  doc.setTextColor(94,122,76);
   doc.setFont('helvetica','bold');
   doc.setFontSize(11);
   doc.text('CUSTOM PROGRAM BUILDER', marginX, 110);
-  doc.setTextColor(235,219,178);
+  doc.setTextColor(47,58,44);
   doc.setFontSize(30);
   doc.text('Greyskull LP', marginX, 140);
   doc.setFontSize(16);
@@ -330,7 +330,7 @@ function generatePDF(shouldDownload = true){
   doc.text(weeks + '-Week Training Log', marginX, 164);
 
   doc.setFontSize(10.5);
-  doc.setTextColor(168,153,132);
+  doc.setTextColor(90,99,85);
   const rulesText = [
     'CORE MECHANIC — 2x5, 1x5+',
     'Squat, bench press, and overhead press: two sets of five, then a third',
@@ -362,11 +362,11 @@ function generatePDF(shouldDownload = true){
     if (line.startsWith('CORE') || line.startsWith('STANDARD') || line.startsWith('THE')){
       doc.setFont('helvetica','bold');
       doc.setFontSize(10.5);
-      doc.setTextColor(250,189,47);
+      doc.setTextColor(154,91,44);
     } else {
       doc.setFont('helvetica','normal');
       doc.setFontSize(10);
-      doc.setTextColor(168,153,132);
+      doc.setTextColor(90,99,85);
     }
     doc.text(line, marginX, ty);
     ty += 14;
@@ -589,7 +589,7 @@ function generatePDF(shouldDownload = true){
     ensureRoom(34);
     doc.setFont('helvetica','bold');
     doc.setFontSize(11);
-    doc.setTextColor(251,73,52);
+    doc.setTextColor(94,122,76);
     doc.text(title, marginX, y);
     y += 18;
   }
@@ -642,13 +642,13 @@ function generatePDF(shouldDownload = true){
       const colX = [marginX, marginX+185, marginX+330, marginX+420];
       doc.setFont('helvetica','bold');
       doc.setFontSize(9.5);
-      doc.setTextColor(168,153,132);
+      doc.setTextColor(107,117,100);
       doc.text('EXERCISE', colX[0], y);
       doc.text('PRESCRIPTION', colX[1], y);
       doc.text('TARGET WEIGHT', colX[2], y);
       doc.text('ACTUAL (LOG HERE)', colX[3], y);
       y += 6;
-      doc.setDrawColor(102,92,84);
+      doc.setDrawColor(221,213,196);
       doc.line(marginX, y, pageW-marginX, y);
       y += 16;
 
@@ -679,7 +679,7 @@ function generatePDF(shouldDownload = true){
         y += rowHeight + 4;
         if (noteLines.length){
           doc.setFontSize(8);
-          doc.setTextColor(150,110,60);
+          doc.setTextColor(154,91,44);
           doc.text(noteLines, colX[0], y);
           y += noteLines.length * 10 + 2;
         }

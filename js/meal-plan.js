@@ -216,7 +216,7 @@
     const { jsPDF } = window.jspdf;
     const doc = new jsPDF({ unit:'pt', format:'letter' });
     const W = 612, H = 792, M = 48, CW = W - M * 2;
-    const INK = [40,40,40], DIM = [110,104,96], ACCENT = [204,36,29], RULE = [214,208,198];
+    const INK = [47,58,44], DIM = [107,117,100], ACCENT = [94,122,76], WARM = [154,91,44], RULE = [221,213,196];
     const t = targets();
     const days = fourDays();
     let y = M;
@@ -237,7 +237,7 @@
       // Keep a whole day together when it fits on a fresh page.
       const est = 34 + day.reduce((h, x) => h + 30 + 12 * doc.splitTextToSize(x.s.items.map(itemText).join(', '), CW - 12).length, 0) + 24;
       ensure(Math.min(est, H - M * 2 - 20));
-      doc.setFillColor(...INK); doc.rect(M, y, CW, 22, 'F');
+      doc.setFillColor(...ACCENT); doc.roundedRect(M, y, CW, 22, 6, 6, 'F');
       doc.setFont('helvetica','bold'); doc.setFontSize(12); doc.setTextColor(255,255,255);
       doc.text('DAY ' + (d + 1), M + 10, y + 15);
       y += 34;
@@ -281,7 +281,7 @@
       const need = 22 + rows.length * 16;
       if (y + need > H - M - 20){ col = 1; y = startY; }
       const x = M + col * colW;
-      doc.setFont('helvetica','bold'); doc.setFontSize(10); doc.setTextColor(...ACCENT);
+      doc.setFont('helvetica','bold'); doc.setFontSize(10); doc.setTextColor(...WARM);
       doc.text(title.toUpperCase(), x, y);
       y += 16;
       doc.setFont('helvetica','normal'); doc.setFontSize(10.5); doc.setTextColor(...INK);
