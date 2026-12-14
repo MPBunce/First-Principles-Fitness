@@ -109,13 +109,41 @@
     </div>
     <div class="targets-banner" id="food-targets">Set your numbers in the <a href="#tdee" data-goto="tdee">TDEE calculator</a> and your daily targets will show up here.</div>
 
-    <h2 class="section-title">YOUR MEAL PLAN · 4 OPTIONS PER MEAL</h2>
-    <div class="weeks-note" id="mp-note" style="margin:0 0 12px;"></div>
+    <h2 class="section-title">YOUR MEAL PLAN</h2>
+    <div class="card mp-controls" id="mp-controls" data-no-persist>
+      <div class="mp-control">
+        <span class="mp-control-label" id="mp-meals-lbl">Meals a day</span>
+        <div class="mp-pills" role="radiogroup" aria-labelledby="mp-meals-lbl">
+          <label><input type="radio" class="sr-only" name="mp-meals" value="2"><span>2</span></label>
+          <label><input type="radio" class="sr-only" name="mp-meals" value="3"><span>3</span></label>
+          <label><input type="radio" class="sr-only" name="mp-meals" value="4"><span>4</span></label>
+        </div>
+      </div>
+      <div class="mp-control">
+        <span class="mp-control-label" id="mp-snacks-lbl">Snacks</span>
+        <div class="mp-pills" role="radiogroup" aria-labelledby="mp-snacks-lbl">
+          <label><input type="radio" class="sr-only" name="mp-snacks" value="0"><span>0</span></label>
+          <label><input type="radio" class="sr-only" name="mp-snacks" value="1"><span>1</span></label>
+          <label><input type="radio" class="sr-only" name="mp-snacks" value="2"><span>2</span></label>
+        </div>
+      </div>
+      <div class="mp-control">
+        <span class="mp-control-label" id="mp-diet-lbl">Dietary needs</span>
+        <div class="mp-pills" role="group" aria-labelledby="mp-diet-lbl">
+          <label><input type="checkbox" class="sr-only" data-diet="veg"><span>Vegetarian</span></label>
+          <label><input type="checkbox" class="sr-only" data-diet="vegan"><span>Vegan</span></label>
+          <label><input type="checkbox" class="sr-only" data-diet="df"><span>Dairy free</span></label>
+          <label><input type="checkbox" class="sr-only" data-diet="gf"><span>Gluten free</span></label>
+        </div>
+      </div>
+    </div>
+    <div class="weeks-note" id="mp-note" style="margin:12px 0;"></div>
     <div class="mp-totals" id="mp-totals" aria-live="polite"></div>
-    <div id="meal-plan"></div>
+    <div id="meal-plan" data-no-persist></div>
     <div class="mp-actions">
       <button type="button" id="mp-pdf" class="seg-btn">Download 4-day meal plan (PDF)</button>
-      <span id="mp-pdf-status" class="weeks-note" style="margin:0;">Day 1 uses your picks. Days 2–4 rotate through the other options. Includes a shopping list.</span>
+      <button type="button" id="mp-copy" class="seg-btn seg-btn-ghost">Copy plan as text</button>
+      <span id="mp-pdf-status" class="weeks-note" style="margin:0;">Day 1 uses your picks. Days 2–4 rotate through the other options. Both include a shopping list.</span>
     </div>
     <div class="fine" style="margin-top:12px;">Green totals are within 5% of your target. Weights are raw, dry, or as bought, before cooking. Herbs, spices, hot sauce, and non-starchy vegetables can be added freely.</div>
 
@@ -635,6 +663,7 @@
 
 <script src="js/tabs.js"></script>
 <script src="js/tdee.js"></script>
+<script src="js/foods.js"></script>
 <script src="js/meal-plan.js"></script>
 <script src="js/gslp-builder.js"></script>
 <script src="js/starting-weights.js"></script>

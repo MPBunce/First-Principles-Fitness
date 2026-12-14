@@ -1,82 +1,107 @@
-// ---- meal plan: four options per meal, portions scaled to the TDEE targets ----
+// ---- meal plan: options per meal, portions scaled to the TDEE targets ----
 (function(){
-  // Nutrition per 100 g (or 100 ml), raw / dry / as bought. Unit foods ("each") are per item.
-  // Values are typical label/USDA figures, rounded.
-  const FOODS = {
-    oats:        { name:'rolled oats (dry)',          per:100, u:'g',  kcal:379, p:13.2, c:67.7, f:6.5 },
-    whey:        { name:'whey protein',               per:100, u:'g',  kcal:400, p:80,   c:8,    f:6.7 },
-    blueberries: { name:'blueberries',                per:100, u:'g',  kcal:57,  p:0.7,  c:14.5, f:0.3 },
-    milk:        { name:'2% milk',                    per:100, u:'ml', kcal:50,  p:3.3,  c:4.8,  f:2 },
-    egg:         { name:'large egg', plural:'large eggs', per:1, u:'each', kcal:72, p:6.3, c:0.4, f:4.8 },
-    bread:       { name:'slice whole wheat bread', plural:'slices whole wheat bread', per:1, u:'each', kcal:80, p:4, c:14, f:1 },
-    banana:      { name:'banana',                     per:100, u:'g',  kcal:89,  p:1.1,  c:22.8, f:0.3 },
-    cheddar:     { name:'cheddar',                    per:100, u:'g',  kcal:403, p:25,   c:1.3,  f:33 },
-    yogurt:      { name:'nonfat Greek yogurt',        per:100, u:'g',  kcal:59,  p:10.2, c:3.6,  f:0.4 },
-    granola:     { name:'granola',                    per:100, u:'g',  kcal:471, p:10,   c:64,   f:20 },
-    honey:       { name:'honey',                      per:100, u:'g',  kcal:304, p:0.3,  c:82,   f:0 },
-    tortilla:    { name:'large flour tortilla', plural:'large flour tortillas', per:1, u:'each', kcal:200, p:5, c:33, f:5 },
-    turkey93:    { name:'93% lean ground turkey (raw)', per:100, u:'g', kcal:150, p:18.7, c:0,  f:8.3 },
-    salsa:       { name:'salsa',                      per:100, u:'g',  kcal:36,  p:1.5,  c:7,    f:0.2 },
-    chicken:     { name:'chicken breast (raw)',       per:100, u:'g',  kcal:120, p:22.5, c:0,    f:2.6 },
-    rice:        { name:'white rice (dry)',           per:100, u:'g',  kcal:365, p:7.1,  c:80,   f:0.7 },
-    broccoli:    { name:'broccoli',                   per:100, u:'g',  kcal:34,  p:2.8,  c:6.6,  f:0.4 },
-    oil:         { name:'olive oil',                  per:100, u:'ml', kcal:884, p:0,    c:0,    f:100 },
-    kidney:      { name:'kidney beans (canned, drained)', per:100, u:'g', kcal:127, p:8.7, c:22.8, f:0.5 },
-    tomatoes:    { name:'crushed tomatoes (canned)',  per:100, u:'g',  kcal:32,  p:1.6,  c:7,    f:0.3 },
-    pasta:       { name:'pasta (dry)',                per:100, u:'g',  kcal:371, p:13,   c:75,   f:1.5 },
-    tuna:        { name:'tuna in water (drained)',    per:100, u:'g',  kcal:116, p:25.5, c:0,    f:0.8 },
-    lightmayo:   { name:'light mayo',                 per:100, u:'g',  kcal:238, p:0.4,  c:8.6,  f:22 },
-    corn:        { name:'sweet corn',                 per:100, u:'g',  kcal:86,  p:3.3,  c:19,   f:1.4 },
-    beef93:      { name:'93% lean ground beef (raw)', per:100, u:'g',  kcal:152, p:20.9, c:0,    f:7 },
-    blackbeans:  { name:'black beans (canned, drained)', per:100, u:'g', kcal:132, p:8.9, c:23.7, f:0.5 },
-    salmon:      { name:'salmon fillet (raw)',        per:100, u:'g',  kcal:208, p:20.4, c:0,    f:13.4 },
-    potato:      { name:'potatoes (raw)',             per:100, u:'g',  kcal:77,  p:2,    c:17.5, f:0.1 },
-    greenbeans:  { name:'green beans',                per:100, u:'g',  kcal:31,  p:1.8,  c:7,    f:0.2 },
-    sirloin:     { name:'sirloin steak (raw)',        per:100, u:'g',  kcal:150, p:22,   c:0,    f:6.5 },
-    sweetpotato: { name:'sweet potato (raw)',         per:100, u:'g',  kcal:86,  p:1.6,  c:20,   f:0.1 },
-    butter:      { name:'butter',                     per:100, u:'g',  kcal:717, p:0.9,  c:0.1,  f:81 },
-    stirfryveg:  { name:'stir-fry vegetables',        per:100, u:'g',  kcal:35,  p:2,    c:7,    f:0.3 },
-    parmesan:    { name:'parmesan',                   per:100, u:'g',  kcal:392, p:36,   c:3.2,  f:26 },
-    cottage:     { name:'low-fat cottage cheese',     per:100, u:'g',  kcal:72,  p:12.4, c:2.7,  f:1 },
-    pineapple:   { name:'pineapple',                  per:100, u:'g',  kcal:50,  p:0.5,  c:13,   f:0.1 },
-    jerky:       { name:'beef jerky',                 per:100, u:'g',  kcal:280, p:45,   c:13,   f:4 },
-    apple:       { name:'apple',                      per:100, u:'g',  kcal:52,  p:0.3,  c:13.8, f:0.2 },
-    ricecake:    { name:'rice cake', plural:'rice cakes', per:1, u:'each', kcal:35, p:0.7, c:7.3, f:0.3 },
-    pb:          { name:'peanut butter',              per:100, u:'g',  kcal:588, p:25,   c:20,   f:50 },
+  const { FOODS, CATS, diet } = window.IB_FOODS;
+
+  // Recipe pools. Base amounts are a starting shape; scaled() resizes them to each person's targets.
+  // Diet labels (vegetarian, vegan, dairy free, gluten free) come from the ingredients, see recipeDiet().
+  const POOLS = {
+    breakfast: [
+      { id:'oats-whey',     name:'Oats with whey and berries',       items:[['oats',70],['whey',30],['blueberries',150],['milk',200]] },
+      { id:'eggs-toast',    name:'Eggs on toast with a banana',      items:[['egg',3],['bread',2],['cheddar',15],['banana',120]] },
+      { id:'yogurt-bowl',   name:'Greek yogurt and granola bowl',    items:[['yogurt',300],['granola',50],['blueberries',100],['honey',10]] },
+      { id:'burrito',       name:'Breakfast burrito',                items:[['tortilla',1],['egg',1],['eggwhites',150],['turkey93',80],['cheddar',15],['salsa',50]] },
+      { id:'tofu-scramble', name:'Tofu scramble with potatoes',      items:[['tofu',200],['potato',200],['spinach',60],['pepper',60],['oil',5]] },
+      { id:'vegan-oats',    name:'Protein oats with peanut butter',  items:[['oats',70],['pea',30],['soymilk',250],['banana',100],['pb',15]] },
+      { id:'chia-pudding',  name:'Chia protein pudding',             items:[['chia',30],['soymilk',250],['pea',30],['strawberries',150]] },
+      { id:'eggwhite-omelette', name:'Egg-white omelette with potatoes', items:[['eggwhites',250],['egg',1],['potato',200],['spinach',50],['feta',20]] },
+      { id:'turkey-hash',   name:'Turkey and sweet potato hash',     items:[['turkey93',100],['egg',2],['sweetpotato',200],['pepper',80],['oil',5]] },
+      { id:'cottage-toast', name:'Cottage cheese toast with berries',items:[['cottage',200],['bread',2],['strawberries',120]] },
+      { id:'tofu-tacos',    name:'Tofu breakfast tacos',             items:[['tofu',180],['corntortilla',3],['blackbeans',80],['salsa',50],['avocado',30]] },
+      { id:'pb-toast-shake',name:'PB toast and a soy protein shake', items:[['bread',2],['pb',20],['pea',30],['soymilk',300],['banana',100]] },
+    ],
+    lunch: [
+      { id:'chicken-rice',  name:'Chicken, rice and broccoli',       items:[['chicken',180],['rice',85],['broccoli',150],['oil',10]] },
+      { id:'turkey-chili',  name:'Turkey chili',                     items:[['turkey93',170],['kidney',150],['tomatoes',200],['cheddar',20]] },
+      { id:'tuna-pasta',    name:'Tuna pasta salad',                 items:[['pasta',80],['tuna',140],['corn',75],['lightmayo',25]] },
+      { id:'beef-bowl',     name:'Beef burrito bowl',                items:[['beef93',150],['rice',70],['blackbeans',100],['salsa',60]] },
+      { id:'lentil-bowl',   name:'Lentil, quinoa and edamame bowl',  items:[['edamame',120],['lentils',200],['quinoa',50],['pepper',80],['spinach',50],['oil',10]] },
+      { id:'egg-sandwich',  name:'Egg salad sandwich and an apple',  items:[['egg',3],['bread',2],['lightmayo',15],['spinach',30],['apple',150]] },
+      { id:'tofu-noodles',  name:'Tofu and rice noodle stir-fry',    items:[['tofu',200],['ricenoodles',70],['stirfryveg',200],['tamari',15],['oil',10]] },
+      { id:'shrimp-bowl',   name:'Shrimp and edamame rice bowl',     items:[['shrimp',200],['rice',80],['edamame',75],['stirfryveg',100],['tamari',10]] },
+      { id:'turkey-wrap',   name:'Turkey and hummus wrap',           items:[['deliturkey',150],['tortilla',1],['hummus',40],['spinach',40],['pepper',60]] },
+      { id:'chicken-quinoa',name:'Chicken quinoa salad with feta',   items:[['chicken',160],['quinoa',60],['pepper',100],['spinach',50],['feta',25],['oil',10]] },
+      { id:'tofu-wrap',     name:'Tofu and hummus wrap',             items:[['tofu',150],['tortilla',1],['hummus',40],['spinach',40],['pepper',60]] },
+      { id:'chickpea-quinoa', name:'Tofu, chickpea and quinoa salad', items:[['tofu',150],['chickpeas',120],['quinoa',50],['pepper',80],['spinach',50],['oil',10]] },
+      { id:'bean-bowl',     name:'Black bean and tofu burrito bowl', items:[['tofu',150],['rice',70],['blackbeans',100],['salsa',60],['avocado',40]] },
+    ],
+    dinner: [
+      { id:'salmon-potato', name:'Salmon, potatoes and green beans', items:[['salmon',170],['potato',300],['greenbeans',150]] },
+      { id:'steak-sweet',   name:'Steak and sweet potato',           items:[['sirloin',200],['sweetpotato',300],['broccoli',150],['butter',10]] },
+      { id:'chicken-stirfry', name:'Chicken stir-fry with rice',     items:[['chicken',200],['rice',80],['stirfryveg',200],['oil',10]] },
+      { id:'beef-pasta',    name:'Lean beef pasta',                  items:[['beef93',150],['pasta',90],['tomatoes',200],['parmesan',10]] },
+      { id:'tempeh-tray',   name:'Tempeh and sweet potato traybake', items:[['tempeh',150],['sweetpotato',300],['broccoli',150],['oil',10]] },
+      { id:'lentil-bolognese', name:'Lentil and tofu bolognese',     items:[['tofu',120],['lentils',200],['pasta',80],['tomatoes',200],['oil',5]] },
+      { id:'cod-tacos',     name:'Cod tacos with avocado',           items:[['cod',200],['corntortilla',3],['avocado',50],['salsa',60]] },
+      { id:'chicken-thighs',name:'Tomato chicken thighs with rice',  items:[['thigh',200],['rice',80],['tomatoes',150],['spinach',100]] },
+      { id:'shakshuka',     name:'Shakshuka with toast',             items:[['egg',3],['tomatoes',250],['pepper',100],['feta',25],['bread',2]] },
+      { id:'chickpea-curry',name:'Chickpea and tofu curry with rice',items:[['tofu',150],['chickpeas',150],['tomatoes',200],['spinach',100],['rice',60],['oil',10]] },
+      { id:'tofu-fried-rice', name:'Tofu fried rice',                items:[['tofu',200],['rice',80],['stirfryveg',150],['tamari',15],['oil',10]] },
+      { id:'stuffed-sweet', name:'Tofu and black bean stuffed sweet potatoes', items:[['tofu',180],['sweetpotato',300],['blackbeans',100],['salsa',60],['avocado',30]] },
+      { id:'pork-potatoes', name:'Pork tenderloin and potatoes',     items:[['pork',200],['potato',300],['greenbeans',150],['oil',10]] },
+    ],
+    snack: [
+      { id:'cottage-pineapple', name:'Cottage cheese and pineapple', items:[['cottage',200],['pineapple',100]] },
+      { id:'whey-shake',    name:'Protein shake and a banana',       items:[['whey',30],['milk',250],['banana',120]] },
+      { id:'jerky-apple',   name:'Beef jerky and an apple',          items:[['jerky',40],['apple',180]] },
+      { id:'ricecake-yogurt', name:'Rice cakes, peanut butter, yogurt', items:[['ricecake',2],['pb',15],['yogurt',170]] },
+      { id:'edamame-orange',name:'Edamame and an orange',            items:[['edamame',150],['orange',150]] },
+      { id:'pea-shake',     name:'Soy protein shake and a banana',   items:[['pea',30],['soymilk',250],['banana',100]] },
+      { id:'chia-cup',      name:'Chia pudding cup',                 items:[['pea',15],['chia',25],['soymilk',200],['strawberries',80]] },
+      { id:'turkey-rollups',name:'Turkey roll-ups and an apple',     items:[['deliturkey',100],['apple',150]] },
+      { id:'boiled-eggs',   name:'Hard-boiled eggs and an apple',    items:[['egg',2],['apple',150]] },
+      { id:'edamame-almonds', name:'Edamame and almonds',            items:[['edamame',150],['almonds',15]] },
+      { id:'yogurt-berries',name:'Greek yogurt and berries',         items:[['yogurt',200],['strawberries',100],['honey',5]] },
+    ],
   };
 
-  // Base recipes; every ingredient is scaled by the same factor to hit the meal's calorie share.
-  const MEALS = [
-    { id:'breakfast', name:'Breakfast', share:0.25, options:[
-      { name:'Oats with whey and berries',       items:[['oats',70],['whey',30],['blueberries',150],['milk',200]] },
-      { name:'Eggs on toast with a banana',      items:[['egg',3],['bread',2],['cheddar',15],['banana',120]] },
-      { name:'Greek yogurt and granola bowl',    items:[['yogurt',300],['granola',50],['blueberries',100],['honey',10]] },
-      { name:'Breakfast burrito',                items:[['tortilla',1],['egg',2],['turkey93',90],['cheddar',15],['salsa',50]] },
-    ]},
-    { id:'lunch', name:'Lunch', share:0.30, options:[
-      { name:'Chicken, rice and broccoli',       items:[['chicken',180],['rice',85],['broccoli',150],['oil',10]] },
-      { name:'Turkey chili',                     items:[['turkey93',170],['kidney',150],['tomatoes',200],['cheddar',20]] },
-      { name:'Tuna pasta salad',                 items:[['pasta',80],['tuna',140],['corn',75],['lightmayo',25]] },
-      { name:'Beef burrito bowl',                items:[['beef93',150],['rice',70],['blackbeans',100],['salsa',60]] },
-    ]},
-    { id:'dinner', name:'Dinner', share:0.35, options:[
-      { name:'Salmon, potatoes and green beans', items:[['salmon',170],['potato',300],['greenbeans',150]] },
-      { name:'Steak and sweet potato',           items:[['sirloin',200],['sweetpotato',300],['broccoli',150],['butter',10]] },
-      { name:'Chicken stir-fry with rice',       items:[['chicken',200],['rice',80],['stirfryveg',200],['oil',10]] },
-      { name:'Lean beef pasta',                  items:[['beef93',150],['pasta',90],['tomatoes',200],['parmesan',10]] },
-    ]},
-    { id:'snack', name:'Snack', share:0.10, options:[
-      { name:'Cottage cheese and pineapple',     items:[['cottage',200],['pineapple',100]] },
-      { name:'Protein shake and a banana',       items:[['whey',30],['milk',250],['banana',120]] },
-      { name:'Beef jerky and an apple',          items:[['jerky',40],['apple',180]] },
-      { name:'Rice cakes, peanut butter, yogurt',items:[['ricecake',2],['pb',15],['yogurt',170]] },
-    ]},
-  ];
+  // Slot = a place in the day. Several slots can share a pool (lunch and the afternoon meal both use lunches).
+  // `weight` sets each slot's share of the day's calories; shares are normalized over the chosen slots.
+  const SLOT_DEFS = {
+    breakfast: { name:'Breakfast',      pool:'breakfast', weight:25, offset:0 },
+    lunch:     { name:'Lunch',          pool:'lunch',     weight:30, offset:0 },
+    meal4:     { name:'Afternoon meal', pool:'lunch',     weight:25, offset:3 },
+    dinner:    { name:'Dinner',         pool:'dinner',    weight:35, offset:0 },
+    snack1:    { name:'Snack',          pool:'snack',     weight:10, offset:0 },
+    snack2:    { name:'Second snack',   pool:'snack',     weight:10, offset:1 },
+  };
+  const DIETS = [['veg','Vegetarian'],['vegan','Vegan'],['df','Dairy free'],['gf','Gluten free']];
+
+  // The main protein source in each recipe. These scale to hit the meal's protein share;
+  // everything else scales to fill the rest of the meal's calories.
+  const PROTEIN_FOODS = new Set(['whey','pea','egg','eggwhites','yogurt','cottage','turkey93','deliturkey','chicken','thigh',
+    'tuna','beef93','sirloin','pork','salmon','cod','shrimp','jerky','tofu','tempeh','edamame']);
 
   const SAMPLE = { kcal:2300, protein:180, carbs:250, fat:64, sample:true };
+  const STORE = 'ironbasics:mealplan:v1';
   const $ = id => document.getElementById(id);
   const fmt = n => Math.round(n).toLocaleString();
+  const clamp = (x, lo, hi) => Math.min(hi, Math.max(lo, x));
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 
+  // ---- state (saved separately from the page-wide persist script, because this DOM is rebuilt) ----
+  const state = { meals:3, snacks:1, diet:{ veg:false, vegan:false, df:false, gf:false }, picks:{} };
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORE));
+    if (saved){
+      if ([2,3,4].includes(saved.meals)) state.meals = saved.meals;
+      if ([0,1,2].includes(saved.snacks)) state.snacks = saved.snacks;
+      Object.assign(state.diet, saved.diet || {});
+      Object.assign(state.picks, saved.picks || {});
+    }
+  } catch(e){}
+  const save = () => { try { localStorage.setItem(STORE, JSON.stringify(state)); } catch(e){} };
+
+  // ---- nutrition helpers ----
   function macrosOf(items){
     return items.reduce((m, [key, amt]) => {
       const f = FOODS[key], k = amt / f.per;
@@ -85,35 +110,57 @@
     }, { kcal:0, p:0, c:0, f:0 });
   }
 
+  function recipeDiet(r){
+    return r.items.reduce((d, [key]) => {
+      const fd = diet(FOODS[key]);
+      Object.keys(d).forEach(k => { d[k] = d[k] && fd[k]; });
+      return d;
+    }, { veg:true, vegan:true, df:true, gf:true });
+  }
+
+  const fits = r => { const d = recipeDiet(r); return DIETS.every(([k]) => !state.diet[k] || d[k]); };
+
   // Round to something you can actually measure, then recompute macros from the rounded amounts.
   function roundAmount(key, amt){
-    const f = FOODS[key];
-    if (f.u === 'each') return Math.max(1, Math.round(amt));
+    if (FOODS[key].u === 'each') return Math.max(1, Math.round(amt));
     if (amt < 20) return Math.max(5, Math.round(amt / 5) * 5);
     return Math.round(amt / 5) * 5;
   }
 
-  // The main protein source in each recipe. These scale to hit the meal's protein share;
-  // everything else scales to fill the rest of the meal's calories.
-  const PROTEIN_FOODS = new Set(['whey','egg','yogurt','turkey93','chicken','tuna','beef93','salmon','sirloin','cottage','jerky']);
-  const clamp = (x, lo, hi) => Math.min(hi, Math.max(lo, x));
-
-  function scaled(option, targetKcal, targetProtein){
-    const prot = macrosOf(option.items.filter(([k]) => PROTEIN_FOODS.has(k)));
-    const rest = macrosOf(option.items.filter(([k]) => !PROTEIN_FOODS.has(k)));
-    // Solve a·prot + b·rest = target for protein (g) and calories together.
+  function scaled(recipe, targetKcal, targetProtein){
+    const prot = macrosOf(recipe.items.filter(([k]) => PROTEIN_FOODS.has(k)));
+    const rest = macrosOf(recipe.items.filter(([k]) => !PROTEIN_FOODS.has(k)));
+    // Find scale factors a (protein foods) and b (everything else) so the meal hits its calorie and
+    // protein share. Exact when possible; otherwise the closest fit within sensible portion limits,
+    // weighting calories more heavily so the day's total stays on target.
+    const A = [0.4, 3], B = [0.4, 3];
+    const P = targetProtein > 0 ? targetProtein : 1, K = targetKcal, wK = 2;
+    const err = (a, b) => {
+      const ep = (a * prot.p + b * rest.p - P) / P, ek = (a * prot.kcal + b * rest.kcal - K) / K;
+      return ep * ep + wK * ek * ek;
+    };
+    const inA = a => a >= A[0] && a <= A[1], inB = b => b >= B[0] && b <= B[1];
+    // Best b for a fixed a (1-D least squares), and vice versa.
+    const bestB = a => {
+      const num = rest.p * (P - a * prot.p) / (P * P) + wK * rest.kcal * (K - a * prot.kcal) / (K * K);
+      const den = rest.p * rest.p / (P * P) + wK * rest.kcal * rest.kcal / (K * K);
+      return den > 0 ? clamp(num / den, B[0], B[1]) : 1;
+    };
+    const bestA = b => {
+      const num = prot.p * (P - b * rest.p) / (P * P) + wK * prot.kcal * (K - b * rest.kcal) / (K * K);
+      const den = prot.p * prot.p / (P * P) + wK * prot.kcal * prot.kcal / (K * K);
+      return den > 0 ? clamp(num / den, A[0], A[1]) : 1;
+    };
+    const cands = [];
     const det = prot.p * rest.kcal - rest.p * prot.kcal;
-    let a, b;
-    if (Math.abs(det) > 1e-6 && targetProtein > 0){
-      a = (targetProtein * rest.kcal - rest.p * targetKcal) / det;
-      b = (prot.p * targetKcal - targetProtein * prot.kcal) / det;
+    if (Math.abs(det) > 1e-6){
+      const a0 = (P * rest.kcal - rest.p * K) / det, b0 = (prot.p * K - P * prot.kcal) / det;
+      if (inA(a0) && inB(b0)) cands.push([a0, b0]);
     }
-    if (!(a > 0 && b > 0)){
-      // No sensible split (e.g. the target can't be reached with these foods): scale evenly.
-      a = b = targetKcal / (prot.kcal + rest.kcal);
-    }
-    a = clamp(a, 0.35, 3); b = clamp(b, 0.25, 3);
-    const items = option.items.map(([key, amt]) =>
+    A.forEach(a => cands.push([a, bestB(a)]));
+    B.forEach(b => cands.push([bestA(b), b]));
+    let [a, b] = cands.reduce((best, c) => err(c[0], c[1]) < err(best[0], best[1]) ? c : best);
+    const items = recipe.items.map(([key, amt]) =>
       [key, roundAmount(key, amt * (PROTEIN_FOODS.has(key) ? a : b))]);
     return { items, m: macrosOf(items) };
   }
@@ -124,57 +171,124 @@
     return amt + ' ' + f.u + ' ' + f.name;
   }
 
-  function targets(){ return window.ibTargets || SAMPLE; }
-
-  // Build the DOM once (so radio state survives target changes), then fill numbers in update().
-  function build(){
-    $('meal-plan').innerHTML = MEALS.map(meal =>
-      '<div class="mp-meal" data-meal="'+meal.id+'">' +
-        '<div class="mp-head"><h3>'+meal.name+'</h3><span class="mp-target" data-target="'+meal.id+'"></span></div>' +
-        '<div class="mp-grid" role="radiogroup" aria-label="'+meal.name+' options">' +
-          meal.options.map((opt, i) =>
-            '<label class="mp-card">' +
-              '<input type="radio" class="sr-only" name="mp-'+meal.id+'" id="mp-'+meal.id+'-'+i+'" value="'+i+'"'+(i === 0 ? ' checked' : '')+'>' +
-              '<span class="mp-name">'+opt.name+'</span>' +
-              '<span class="mp-items" data-items="'+meal.id+'-'+i+'"></span>' +
-              '<span class="mp-macros" data-macros="'+meal.id+'-'+i+'"></span>' +
-            '</label>'
-          ).join('') +
-        '</div>' +
-      '</div>'
-    ).join('');
-    $('meal-plan').addEventListener('change', totals);
+  function amountText(key, amt){
+    const f = FOODS[key];
+    if (f.u === 'each') return itemText([key, amt]);
+    const big = amt >= 1000 ? (amt / 1000).toFixed(2).replace(/0$/, '') + (f.u === 'ml' ? ' L' : ' kg') : amt.toLocaleString() + ' ' + f.u;
+    return big + ' ' + f.name;
   }
 
-  let current = {};
+  const macroLine = m => fmt(m.kcal)+' kcal · '+fmt(m.p)+' g P · '+fmt(m.c)+' g C · '+fmt(m.f)+' g F';
+  const targets = () => window.ibTargets || SAMPLE;
+
+  // ---- slots for the chosen meals/snacks ----
+  function slots(){
+    const ids = [];
+    if (state.meals >= 3) ids.push('breakfast');
+    ids.push('lunch');
+    if (state.meals === 4) ids.push('meal4');
+    ids.push('dinner');
+    if (state.snacks >= 1) ids.push('snack1');
+    if (state.snacks >= 2) ids.push('snack2');
+    const total = ids.reduce((s, id) => s + SLOT_DEFS[id].weight, 0);
+    return ids.map(id => Object.assign({ id, share: SLOT_DEFS[id].weight / total }, SLOT_DEFS[id]));
+  }
+
+  const options = slot => POOLS[slot.pool].filter(fits);
+
+  function pickedIndex(slot, opts){
+    const i = opts.findIndex(r => r.id === state.picks[slot.id]);
+    return i >= 0 ? i : (slot.offset % Math.max(1, opts.length));
+  }
+
+  // ---- render ----
+  let current = {}; // slot id -> recipe id -> scaled result
+
+  function renderControls(){
+    document.querySelectorAll('input[name="mp-meals"]').forEach(r => { r.checked = Number(r.value) === state.meals; });
+    document.querySelectorAll('input[name="mp-snacks"]').forEach(r => { r.checked = Number(r.value) === state.snacks; });
+    document.querySelectorAll('input[data-diet]').forEach(c => { c.checked = !!state.diet[c.dataset.diet]; });
+  }
+
+  function build(){
+    $('meal-plan').innerHTML = slots().map(slot => {
+      const opts = options(slot);
+      const pi = pickedIndex(slot, opts);
+      const head = '<div class="mp-head"><h3>'+slot.name+'</h3><span class="mp-target" data-target="'+slot.id+'"></span></div>';
+      if (!opts.length){
+        return '<div class="mp-meal">'+head+'<div class="mp-empty">No '+slot.pool+' options fit these dietary needs yet. Try removing a filter.</div></div>';
+      }
+      const few = opts.length < 4 ? '<div class="mp-few">Only '+opts.length+' option'+(opts.length === 1 ? '' : 's')+' fit your dietary needs.</div>' : '';
+      return '<div class="mp-meal" data-slot="'+slot.id+'">' + head + few +
+        '<div class="mp-grid" role="radiogroup" aria-label="'+slot.name+' options">' +
+          opts.map((r, i) => {
+            const d = recipeDiet(r);
+            const tags = d.vegan ? ['Vegan'] : d.veg ? ['Vegetarian'] : [];
+            if (d.gf) tags.push('GF'); if (d.df && !d.vegan) tags.push('DF');
+            return '<label class="mp-card">' +
+              '<input type="radio" class="sr-only" name="mp-'+slot.id+'" value="'+r.id+'"'+(i === pi ? ' checked' : '')+'>' +
+              '<span class="mp-name">'+esc(r.name)+'</span>' +
+              (tags.length ? '<span class="mp-tags">'+tags.map(t => '<span>'+t+'</span>').join('')+'</span>' : '') +
+              '<span class="mp-items" data-items="'+slot.id+':'+r.id+'"></span>' +
+              '<span class="mp-macros" data-macros="'+slot.id+':'+r.id+'"></span>' +
+            '</label>';
+          }).join('') +
+        '</div></div>';
+    }).join('');
+    update();
+    // On phones each meal is a sideways-scrolling row: bring the picked card into view.
+    document.querySelectorAll('#meal-plan .mp-grid').forEach(g => {
+      const card = g.querySelector('input:checked');
+      if (card && g.scrollWidth > g.clientWidth) g.scrollLeft = card.closest('.mp-card').offsetLeft - g.offsetLeft;
+    });
+  }
+
   function update(){
     const t = targets();
     current = {};
-    MEALS.forEach(meal => {
-      const mealKcal = t.kcal * meal.share;
-      document.querySelector('[data-target="'+meal.id+'"]').textContent = 'target ≈ ' + fmt(mealKcal) + ' kcal';
-      current[meal.id] = meal.options.map((opt, i) => {
-        const s = scaled(opt, mealKcal, t.protein * meal.share);
-        document.querySelector('[data-items="'+meal.id+'-'+i+'"]').textContent = s.items.map(itemText).join(' · ');
-        document.querySelector('[data-macros="'+meal.id+'-'+i+'"]').innerHTML =
-          '<b>'+fmt(s.m.kcal)+'</b> kcal · '+fmt(s.m.p)+' g P · '+fmt(s.m.c)+' g C · '+fmt(s.m.f)+' g F';
-        return s;
+    slots().forEach(slot => {
+      const kcal = t.kcal * slot.share;
+      const tgt = document.querySelector('[data-target="'+slot.id+'"]');
+      if (tgt) tgt.textContent = Math.round(slot.share * 100) + '% · target ≈ ' + fmt(kcal) + ' kcal';
+      current[slot.id] = {};
+      options(slot).forEach(r => {
+        const s = scaled(r, kcal, t.protein * slot.share);
+        current[slot.id][r.id] = s;
+        const key = slot.id+':'+r.id;
+        const it = document.querySelector('[data-items="'+key+'"]');
+        if (it){
+          it.textContent = s.items.map(itemText).join(' · ');
+          document.querySelector('[data-macros="'+key+'"]').innerHTML =
+            '<b>'+fmt(s.m.kcal)+'</b> kcal · '+fmt(s.m.p)+' g P · '+fmt(s.m.c)+' g C · '+fmt(s.m.f)+' g F';
+        }
       });
     });
+    const split = slots().map(s => Math.round(s.share * 100) + '% ' + s.name.toLowerCase()).join(', ');
     $('mp-note').innerHTML = t.sample
       ? 'Showing a sample 2,300 kcal day. Set your numbers in the <a href="#tdee" data-goto="tdee">TDEE calculator</a> and every portion below resizes to fit them.'
-      : 'Portions are sized to your '+fmt(t.kcal)+' kcal target: 25% breakfast, 30% lunch, 35% dinner and 10% snack. Pick one option per meal.';
+      : 'Portions are sized to your '+fmt(t.kcal)+' kcal target: '+split+'. Pick one option per meal.'
+    if (!t.sample && t.protein * 4 > t.kcal * 0.4) $('mp-note').innerHTML +=
+      ' <b>Your protein target is over 40% of your calories</b>, so some meals will come in under it. Lean picks (chicken, fish, egg whites, tofu, shrimp) get closest, or add a protein shake.';
     totals();
   }
 
+  // The day as picked on screen, or shifted by `d` for days 2-4 of the printable plan.
+  function day(d){
+    return slots().map(slot => {
+      const opts = options(slot);
+      if (!opts.length) return null;
+      const r = opts[(pickedIndex(slot, opts) + d) % opts.length];
+      return { slot, recipe: r, s: current[slot.id][r.id] };
+    }).filter(Boolean);
+  }
+
+  const sumOf = entries => entries.reduce((m, { s }) => {
+    m.kcal += s.m.kcal; m.p += s.m.p; m.c += s.m.c; m.f += s.m.f; return m;
+  }, { kcal:0, p:0, c:0, f:0 });
+
   function totals(){
     const t = targets();
-    const sum = { kcal:0, p:0, c:0, f:0 };
-    MEALS.forEach(meal => {
-      const picked = document.querySelector('input[name="mp-'+meal.id+'"]:checked');
-      const s = current[meal.id][picked ? Number(picked.value) : 0];
-      sum.kcal += s.m.kcal; sum.p += s.m.p; sum.c += s.m.c; sum.f += s.m.f;
-    });
+    const sum = sumOf(day(0));
     const stat = (label, val, target, unit) => {
       const ok = Math.abs(val - target) <= target * 0.05;
       return '<div class="mp-stat '+(ok ? 'ok' : 'off')+'"><span class="lbl">'+label+'</span>' +
@@ -185,29 +299,59 @@
       stat('CARBS', sum.c, t.carbs, ' g') + stat('FAT', sum.f, t.fat, ' g');
   }
 
-  // ---- printable 4-day plan ----
-  // Day 1 is the user's picks; days 2-4 rotate through the other options, so each option appears once.
-  const SHOP_GROUPS = [
-    ['Meat and fish', ['chicken','turkey93','beef93','sirloin','salmon','tuna','jerky']],
-    ['Dairy and eggs', ['egg','milk','yogurt','cottage','cheddar','parmesan','butter']],
-    ['Grains and bread', ['oats','rice','pasta','bread','tortilla','ricecake','granola']],
-    ['Fruit and vegetables', ['banana','blueberries','apple','pineapple','broccoli','greenbeans','potato','sweetpotato','stirfryveg','corn']],
-    ['Cans, jars and pantry', ['kidney','blackbeans','tomatoes','salsa','pb','honey','oil','lightmayo','whey']],
-  ];
-
-  function fourDays(){
-    return [0,1,2,3].map(d => MEALS.map(meal => {
-      const picked = document.querySelector('input[name="mp-'+meal.id+'"]:checked');
-      const i = ((picked ? Number(picked.value) : 0) + d) % 4;
-      return { meal, opt: meal.options[i], s: current[meal.id][i] };
-    }));
+  // ---- 4-day plan + shopping list (shared by the PDF and copy-as-text) ----
+  function plan(){
+    const days = [0,1,2,3].map(day);
+    const byFood = {};
+    days.flat().forEach(({ s }) => s.items.forEach(([k, a]) => { byFood[k] = (byFood[k] || 0) + a; }));
+    const shopping = Object.keys(CATS).map(cat => [
+      CATS[cat],
+      Object.keys(byFood).filter(k => FOODS[k].cat === cat).map(k => amountText(k, byFood[k])),
+    ]).filter(([, rows]) => rows.length);
+    return { days, shopping };
   }
 
-  function amountText(key, amt){
-    const f = FOODS[key];
-    if (f.u === 'each') return amt + ' ' + (amt === 1 ? f.name : (f.plural || f.name + 's'));
-    const big = amt >= 1000 ? (amt / 1000).toFixed(2).replace(/0$/, '') + (f.u === 'ml' ? ' L' : ' kg') : amt.toLocaleString() + ' ' + f.u;
-    return big + ' ' + f.name;
+  function dietSummary(){
+    const on = DIETS.filter(([k]) => state.diet[k]).map(([, label]) => label.toLowerCase());
+    return on.length ? on.join(', ') : '';
+  }
+
+  function planText(){
+    const t = targets();
+    const { days, shopping } = plan();
+    const L = [];
+    L.push('IRON BASICS: 4-DAY MEAL PLAN');
+    L.push('Daily target: ' + macroLine({ kcal:t.kcal, p:t.protein, c:t.carbs, f:t.fat }) + (t.sample ? ' (sample targets)' : ''));
+    if (dietSummary()) L.push('Dietary needs: ' + dietSummary());
+    L.push('Weights are raw, dry, or as bought, before cooking.');
+    days.forEach((entries, d) => {
+      L.push('', 'DAY ' + (d + 1));
+      entries.forEach(({ slot, recipe, s }) => {
+        L.push(slot.name + ': ' + recipe.name + ' (' + macroLine(s.m) + ')');
+        L.push('  ' + s.items.map(itemText).join(', '));
+      });
+      L.push('Day total: ' + macroLine(sumOf(entries)));
+    });
+    L.push('', 'SHOPPING LIST (4 DAYS)');
+    shopping.forEach(([title, rows]) => { L.push('', title); rows.forEach(r => L.push('[ ] ' + r)); });
+    return L.join('\n');
+  }
+
+  async function copyText(){
+    const status = $('mp-pdf-status');
+    const text = planText();
+    try {
+      await navigator.clipboard.writeText(text);
+    } catch(e){
+      // Older browsers / blocked clipboard: fall back to a hidden textarea.
+      const ta = document.createElement('textarea');
+      ta.value = text; ta.setAttribute('readonly', ''); ta.style.cssText = 'position:fixed;top:-1000px;opacity:0';
+      document.body.appendChild(ta); ta.select();
+      let ok = false; try { ok = document.execCommand('copy'); } catch(_){}
+      ta.remove();
+      if (!ok){ status.textContent = 'Your browser blocked copying. Try the PDF instead.'; return; }
+    }
+    status.textContent = 'Copied. Paste it into your notes or a message.';
   }
 
   function downloadPDF(){
@@ -218,7 +362,7 @@
     const W = 612, H = 792, M = 48, CW = W - M * 2;
     const INK = [47,58,44], DIM = [107,117,100], ACCENT = [94,122,76], WARM = [154,91,44], RULE = [221,213,196];
     const t = targets();
-    const days = fourDays();
+    const { days, shopping } = plan();
     let y = M;
 
     const ensure = need => { if (y + need > H - M - 20){ doc.addPage(); y = M; } };
@@ -229,45 +373,44 @@
     doc.text('4-Day Meal Plan', M, y + 14);
     doc.setFont('helvetica','normal'); doc.setFontSize(10); doc.setTextColor(...DIM);
     doc.text('Daily target: '+mac({kcal:t.kcal,p:t.protein,c:t.carbs,f:t.fat}).replace(/ {2}/g,' ')+(t.sample ? '  (sample targets)' : ''), M, y + 32);
-    doc.text('Weights are raw, dry, or as bought, before cooking. Split: 25% breakfast, 30% lunch, 35% dinner, 10% snack.', M, y + 46);
-    doc.setDrawColor(...ACCENT); doc.setLineWidth(2); doc.line(M, y + 56, W - M, y + 56);
-    y += 76;
+    const split = slots().map(s => Math.round(s.share * 100) + '% ' + s.name.toLowerCase()).join(', ');
+    doc.text('Weights are raw, dry, or as bought, before cooking. Split: ' + split + '.', M, y + 46);
+    let extra = 0;
+    if (dietSummary()){ doc.text('Dietary needs: ' + dietSummary() + '. Always check labels for allergens.', M, y + 60); extra = 14; }
+    doc.setDrawColor(...ACCENT); doc.setLineWidth(2); doc.line(M, y + 56 + extra, W - M, y + 56 + extra);
+    y += 76 + extra;
 
-    days.forEach((day, d) => {
+    days.forEach((entries, d) => {
       // Keep a whole day together when it fits on a fresh page.
-      const est = 34 + day.reduce((h, x) => h + 30 + 12 * doc.splitTextToSize(x.s.items.map(itemText).join(', '), CW - 12).length, 0) + 24;
+      const est = 34 + entries.reduce((h, x) => h + 30 + 12 * doc.splitTextToSize(x.s.items.map(itemText).join(', '), CW - 12).length, 0) + 24;
       ensure(Math.min(est, H - M * 2 - 20));
       doc.setFillColor(...ACCENT); doc.roundedRect(M, y, CW, 22, 6, 6, 'F');
       doc.setFont('helvetica','bold'); doc.setFontSize(12); doc.setTextColor(255,255,255);
       doc.text('DAY ' + (d + 1), M + 10, y + 15);
       y += 34;
 
-      const sum = { kcal:0, p:0, c:0, f:0 };
-      day.forEach(({ meal, opt, s }) => {
+      entries.forEach(({ slot, recipe, s }) => {
         const lines = doc.splitTextToSize(s.items.map(itemText).join(', '), CW - 12);
         ensure(30 + lines.length * 12);
         doc.setFont('helvetica','bold'); doc.setFontSize(9); doc.setTextColor(...ACCENT);
-        doc.text(meal.name.toUpperCase(), M, y);
+        doc.text(slot.name.toUpperCase(), M, y);
         doc.setFont('helvetica','normal'); doc.setTextColor(...DIM);
         doc.text(mac(s.m), W - M, y, { align:'right' });
         doc.setFont('helvetica','bold'); doc.setFontSize(11.5); doc.setTextColor(...INK);
-        doc.text(opt.name, M, y + 14);
+        doc.text(recipe.name, M, y + 14);
         doc.setFont('helvetica','normal'); doc.setFontSize(9.5); doc.setTextColor(...DIM);
         doc.text(lines, M + 12, y + 27);
         y += 27 + lines.length * 12 + 6;
         doc.setDrawColor(...RULE); doc.setLineWidth(0.5); doc.line(M, y - 4, W - M, y - 4);
         y += 6;
-        sum.kcal += s.m.kcal; sum.p += s.m.p; sum.c += s.m.c; sum.f += s.m.f;
       });
       doc.setFont('helvetica','bold'); doc.setFontSize(10); doc.setTextColor(...INK);
       doc.text('Day ' + (d + 1) + ' total', M, y + 2);
-      doc.text(mac(sum), W - M, y + 2, { align:'right' });
+      doc.text(mac(sumOf(entries)), W - M, y + 2, { align:'right' });
       y += 30;
     });
 
-    // Shopping list for all four days
-    const totalsByFood = {};
-    days.flat().forEach(({ s }) => s.items.forEach(([k, a]) => { totalsByFood[k] = (totalsByFood[k] || 0) + a; }));
+    // Shopping list for all four days, two columns
     doc.addPage(); y = M;
     doc.setFont('helvetica','bold'); doc.setFontSize(18); doc.setTextColor(...INK);
     doc.text('Shopping List (4 days)', M, y + 12);
@@ -275,11 +418,10 @@
     y += 44;
     const colW = CW / 2, startY = y;
     let col = 0;
-    SHOP_GROUPS.forEach(([title, keys]) => {
-      const rows = keys.filter(k => totalsByFood[k]).map(k => amountText(k, totalsByFood[k]));
-      if (!rows.length) return;
+    shopping.forEach(([title, rows]) => {
       const need = 22 + rows.length * 16;
-      if (y + need > H - M - 20){ col = 1; y = startY; }
+      if (y + need > H - M - 20 && col === 0){ col = 1; y = startY; }
+      else if (y + need > H - M - 20){ doc.addPage(); col = 0; y = M; }
       const x = M + col * colW;
       doc.setFont('helvetica','bold'); doc.setFontSize(10); doc.setTextColor(...WARM);
       doc.text(title.toUpperCase(), x, y);
@@ -287,7 +429,7 @@
       doc.setFont('helvetica','normal'); doc.setFontSize(10.5); doc.setTextColor(...INK);
       rows.forEach(r => {
         doc.setDrawColor(...DIM); doc.setLineWidth(0.75); doc.rect(x, y - 8, 8, 8);
-        doc.text(r, x + 14, y);
+        doc.text(doc.splitTextToSize(r, colW - 24)[0], x + 14, y);
         y += 16;
       });
       y += 10;
@@ -306,10 +448,29 @@
     status.textContent = 'Downloaded. Check your downloads folder.';
     return doc;
   }
-  window.__ibMealPlanPDF = downloadPDF;
 
-  build();
-  update();
-  document.addEventListener('ib:targets', update);
+  // ---- wiring ----
+  $('meal-plan').addEventListener('change', e => {
+    const r = e.target;
+    if (r.type !== 'radio') return;
+    state.picks[r.name.slice(3)] = r.value;
+    save(); totals();
+  });
+  document.querySelectorAll('input[name="mp-meals"]').forEach(r => r.addEventListener('change', () => { state.meals = Number(r.value); save(); build(); }));
+  document.querySelectorAll('input[name="mp-snacks"]').forEach(r => r.addEventListener('change', () => { state.snacks = Number(r.value); save(); build(); }));
+  document.querySelectorAll('input[data-diet]').forEach(c => c.addEventListener('change', () => {
+    state.diet[c.dataset.diet] = c.checked;
+    // Vegan implies vegetarian and dairy free; show that so the filters don't look contradictory.
+    if (c.dataset.diet === 'vegan' && c.checked){ state.diet.veg = true; state.diet.df = true; }
+    if ((c.dataset.diet === 'veg' || c.dataset.diet === 'df') && !c.checked) state.diet.vegan = false;
+    renderControls(); save(); build();
+  }));
   $('mp-pdf').addEventListener('click', downloadPDF);
+  $('mp-copy').addEventListener('click', copyText);
+  document.addEventListener('ib:targets', update);
+
+  window.__ibMealPlan = { downloadPDF, planText, POOLS, recipeDiet, state, scaled, slots, options };
+
+  renderControls();
+  build();
 })();
