@@ -315,435 +315,100 @@
 
   <!-- ================= TAB: LIFTING ================= -->
   <section class="tab-panel" id="tab-lifting" role="tabpanel" aria-labelledby="tabbtn-lifting" hidden>
-
-  <div class="rules" style="margin-bottom:28px;border-left-color:var(--brass);">
-    <b>New to lifting? Start here.</b> A beginner gets strongest fastest on a <b>linear progression</b>: a few big compound lifts, trained 3 times a week, adding a little weight every session for as long as it keeps working. The Greyskull LP below is one of the best versions of this. It's simple, it has a built-in way to handle failed sessions, and it leaves room for extra arm and upper-back work.<br>
-    <b>The basics that matter for any program:</b> use good form before adding weight · progressive overload (more weight or reps over time) · 7+ hours of sleep · enough protein (see the Food tab) · consistency for months, not weeks.
-  </div>
-
-  <div class="card" style="margin-bottom:28px;">
-    <h3>Not sure where to start?</h3>
-    <div class="weeks-note" id="suggest-note" style="margin-top:4px;"></div>
-    <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:12px;">
-      <button type="button" id="suggest-weights" class="seg-btn">Fill starting weights from my bodyweight</button>
-      <span id="suggest-status" style="color:var(--chalk-dim);font-size:12.5px;"></span>
+    <div class="panel-intro">
+      <h1>Lifting Program</h1>
+      <p>Pick one of four proven programs, enter what you can lift for 5 clean reps, and get a week-by-week plan with every weight worked out. Run it as written for a few months before you change anything.</p>
     </div>
-  </div>
 
-  <div class="masthead">
-    <div class="kicker">CUSTOM PROGRAM BUILDER · BASED ON THE GREYSKULL LP, 3RD EDITION</div>
-    <div class="duration-control">
-      <label for="num-weeks">Program duration</label>
-      <select id="num-weeks">
-        <option value="4">4 weeks</option>
-        <option value="6">6 weeks</option>
-      </select>
+    <h2 class="section-title">1 · PICK A PROGRAM</h2>
+    <div class="lf-programs" role="radiogroup" aria-label="Program">
+      <label class="lf-prog"><input type="radio" class="sr-only" name="lf-program" id="lf-p-phraks" value="phraks" checked>
+        <span class="lf-prog-name">Phrak's Greyskull LP</span>
+        <span class="lf-prog-meta">2 or 3 days a week · Beginner</span>
+        <span class="lf-prog-desc">Full body, 3 lifts a session. Adds weight every workout. The best place to start.</span></label>
+      <label class="lf-prog"><input type="radio" class="sr-only" name="lf-program" id="lf-p-ul" value="ul">
+        <span class="lf-prog-name">Upper / Lower</span>
+        <span class="lf-prog-meta">4 days a week · Beginner to intermediate</span>
+        <span class="lf-prog-desc">Two upper and two lower days. Heavy fives on the big lifts, plus muscle-building work.</span></label>
+      <label class="lf-prog"><input type="radio" class="sr-only" name="lf-program" id="lf-p-ul5" value="ul5">
+        <span class="lf-prog-name">Upper / Lower + Arms &amp; Shoulders</span>
+        <span class="lf-prog-meta">5 days a week · Intermediate</span>
+        <span class="lf-prog-desc">The 4-day upper/lower with a fifth day just for arms and shoulders.</span></label>
+      <label class="lf-prog"><input type="radio" class="sr-only" name="lf-program" id="lf-p-ppl" value="ppl">
+        <span class="lf-prog-name">Push / Pull / Legs</span>
+        <span class="lf-prog-meta">6 days a week · Intermediate</span>
+        <span class="lf-prog-desc">Each muscle trained twice a week. The most volume here, for when you have the time.</span></label>
     </div>
-    <h1 id="page-title">Build Your 4-Week Program</h1>
-    <p id="page-description">Set your starting weights and increments, pick your accessory work, and generate a printable 4-week log — sourced from the book's own rep schemes and reset math, not generic defaults.</p>
-  </div>
-
-  <div class="rules">
-    <b>Core mechanic — 2x5, 1x5+:</b> squat, bench, press and front squat are worked for two sets of five, then a third set taken to failure (not stopped at 5). Deadlift is one hard working set only.<br>
-    <b>Standard increments:</b> squat/deadlift +5 lb (2 kg) per session · press/bench +2.5 lb (1 kg) per session.<br>
-    <b>Doubling rule:</b> if your last set goes past 10 reps, consider doubling next session's jump instead of holding pace.<br>
-    <b>The reset:</b> when you fail to hit 5 reps on the last set, drop to 90% of that weight (round down to the nearest increment) and climb back up at your normal pace — you'll usually set new rep records on the way back up before you retake the old sticking point.
-  </div>
-
-  <div class="section-banner">
-    <span class="num">1</span><span class="title">LIFTING — THE CORE PROGRAM</span>
-    <div class="sub">The barbell work: squat, bench, deadlift, press. This is the layer everything else gets built on top of.</div>
-  </div>
-
-  <h2 class="section-title">PROGRAM TYPE</h2>
-  <div class="card">
-    <div class="mode-toggle" id="program-mode" style="gap:10px;">
-      <button data-mode="3day" class="active" style="padding:10px 16px;font-size:13px;">3-Day Full Body <span style="opacity:.7;">(the "OG" Base Program)</span></button>
-      <button data-mode="phraxture" style="padding:10px 16px;font-size:13px;">Phrak's Greyskull LP</button>
-      <button data-mode="4day" style="padding:10px 16px;font-size:13px;">4-Day Upper/Lower</button>
-    </div>
-    <div class="weeks-note" id="program-mode-note" style="margin-top:12px;">
-      The book's original template: Press+Squat, Bench+Deadlift, Press+Squat — three sessions a week, with Bench and Press swapping which day they land on every other week so both get equal work.
-    </div>
-  </div>
-
-  <h2 class="section-title">MAIN LIFTS &amp; STARTING NUMBERS</h2>
-  <div class="grid2" id="main-lifts-grid">
-    <div class="card" id="squat-card">
-      <h3>Squat</h3>
-      <div class="lift-row">
-        <div class="num-field"><span>VARIANT</span><select id="squat-variant"><option>Squat</option><option>Front squat</option><option>Box squat</option><option>Specialty bar squat</option></select></div>
-        <div class="num-field"><span>START (LB)</span><input type="number" id="squat-start" value="135" step="5"></div>
-        <div class="num-field"><span>+ PER SESSION</span><input type="number" id="squat-inc" value="5" step="0.5"></div>
+    <div class="mp-control lf-days" id="lf-days-ctl">
+      <span class="mp-control-label" id="lf-days-lbl">Days a week</span>
+      <div class="mp-pills" role="radiogroup" aria-labelledby="lf-days-lbl">
+        <label><input type="radio" class="sr-only" name="lf-days" id="lf-days-3" value="3" checked><span>3 days (Mon, Wed, Fri)</span></label>
+        <label><input type="radio" class="sr-only" name="lf-days" id="lf-days-2" value="2"><span>2 days (Mon, Thu)</span></label>
       </div>
     </div>
-    <div class="card" id="deadlift-card">
-      <h3>Deadlift</h3>
-      <div class="lift-row">
-        <div class="num-field"><span>VARIANT</span><select id="dl-variant"><option>Deadlift</option><option>Deficit deadlift</option><option>Rack pull</option><option>Snatch-grip deadlift</option></select></div>
-        <div class="num-field"><span>START (LB)</span><input type="number" id="dl-start" value="185" step="5"></div>
-        <div class="num-field"><span>+ PER SESSION</span><input type="number" id="dl-inc" value="5" step="0.5"></div>
-      </div>
-      <div class="weeks-note">One hard working set only — 1 x 5+.</div>
-    </div>
-    <div class="card" id="bench-card">
-      <h3>Bench Press</h3>
-      <div class="lift-row">
-        <div class="num-field"><span>VARIANT</span><select id="bench-variant"><option>Bench Press</option><option>Incline bench press</option><option>Decline bench press</option><option>Close-grip bench press</option><option>Dumbbell bench press</option><option>Floor press</option><option>Dips</option></select></div>
-        <div class="num-field"><span>START (LB)</span><input type="number" id="bench-start" value="115" step="2.5"></div>
-        <div class="num-field"><span>+ PER SESSION</span><input type="number" id="bench-inc" value="2.5" step="0.5"></div>
-      </div>
-    </div>
-    <div class="card" id="press-card">
-      <h3>Press</h3>
-      <div class="lift-row">
-        <div class="num-field"><span>VARIANT</span><select id="press-variant"><option>Press (overhead)</option><option>Push press</option><option>Seated press</option><option>Seated dumbbell press</option><option>Clean and press</option><option>Incline Press</option><option>Dips</option></select></div>
-        <div class="num-field"><span>START (LB)</span><input type="number" id="press-start" value="65" step="2.5"></div>
-        <div class="num-field"><span>+ PER SESSION</span><input type="number" id="press-inc" value="2.5" step="0.5"></div>
-      </div>
-    </div>
-    <div class="card" id="phraks-row-card">
-      <h3>Row <span class="tag">PHRAKS</span></h3>
-      <div class="lift-row">
-        <div class="num-field"><span>VARIANT</span><select id="row-variant"><option>Barbell Row</option><option>Pendlay Row</option></select></div>
-        <div class="num-field"><span>START (LB)</span><input type="number" id="row-start" value="95" step="2.5"></div>
-        <div class="num-field"><span>+ PER SESSION</span><input type="number" id="row-inc" value="2.5" step="0.5"></div>
-      </div>
-    </div>
-    <div class="card" id="phraks-pullup-card">
-      <h3>Pull-ups <span class="tag">PHRAKS</span></h3>
-      <div class="lift-row">
-        <div class="num-field"><span>VARIANT</span><select id="pullup-variant"><option>Weighted Pull-ups</option><option>Weighted Chin-ups</option><option>Negative Pull-ups</option></select></div>
-        <div class="num-field"><span>START (LB)</span><input type="number" id="pullup-start" value="0" step="2.5"></div>
-        <div class="num-field"><span>+ PER SESSION</span><input type="number" id="pullup-inc" value="2.5" step="0.5"></div>
-      </div>
-    </div>
-  </div>
 
-  <h2 class="section-title" id="additional-strength-title">FULL-BODY DAY ACCESSORIES</h2>
-  <div class="weeks-note" id="additional-strength-note" style="margin-bottom:12px;">Choose accessories separately for each full-body training day. Chin-ups, push-ups, and other pure-bodyweight work live in Section 2 below.</div>
-  <div class="grid2">
+    <h2 class="section-title">2 · YOUR STARTING WEIGHTS</h2>
     <div class="card">
-      <h3 id="lower-addons-heading">Day A — Squat</h3>
-      <div id="full-body-day-a-panel" class="accessory-group">
-        <h4>SELECT DAY A ACCESSORIES</h4>
-        <h4>PULL</h4>
-        <div class="lower-extras-list">
-          <label class="acc-item book"><input type="checkbox" data-full-body-extra="a" data-name="Barbell Row" data-sets="2 x 6-8"><span>Barbell Row</span></label>
-          <label class="acc-item book"><input type="checkbox" data-full-body-extra="a" data-name="Chest-Supported Row" data-sets="2 x 6-8"><span>Chest-Supported Row</span></label>
-          <label class="acc-item book"><input type="checkbox" data-full-body-extra="a" data-name="One-Arm Dumbbell Row" data-sets="2 x 8-12/side"><span>One-Arm Dumbbell Row</span></label>
-          <label class="acc-item book"><input type="checkbox" data-full-body-extra="a" data-name="Pull-over" data-sets="2 x 8-10"><span>Pull-over</span></label>
+      <div class="lf-weights-top">
+        <div class="mp-pills" role="radiogroup" aria-label="Units">
+          <label><input type="radio" class="sr-only" name="lf-units" id="lf-units-lb" value="lb" checked><span>lb</span></label>
+          <label><input type="radio" class="sr-only" name="lf-units" id="lf-units-kg" value="kg"><span>kg</span></label>
         </div>
-        <h4>PUSH</h4>
-        <div class="lower-extras-list">
-          <label class="acc-item book"><input type="checkbox" data-full-body-extra="a" data-name="Incline Press" data-sets="2 x 6-8"><span>Incline Press</span></label>
-          <label class="acc-item book"><input type="checkbox" data-full-body-extra="a" data-name="Close-Grip Bench Press" data-sets="2 x 6-8"><span>Close-Grip Bench Press</span></label>
-          <label class="acc-item book"><input type="checkbox" data-full-body-extra="a" data-name="Dips (weighted)" data-sets="2 x 6-8"><span>Dips (weighted)</span></label>
-          <label class="acc-item book"><input type="checkbox" data-full-body-extra="a" data-name="Dumbbell Bench Press" data-sets="2 x 8-12"><span>Dumbbell Bench Press</span></label>
-        </div>
-        <h4>SHOULDERS</h4>
-        <div class="lower-extras-list">
-          <label class="acc-item custom"><input type="checkbox" data-full-body-extra="a" data-name="Dumbbell Lateral Raise" data-sets="3 x 12-15"><span>Dumbbell Lateral Raise</span></label>
-          <label class="acc-item custom"><input type="checkbox" data-full-body-extra="a" data-name="Rear Delt Fly" data-sets="3 x 12-15"><span>Rear Delt Fly</span></label>
-          <label class="acc-item custom"><input type="checkbox" data-full-body-extra="a" data-name="Face Pull" data-sets="3 x 12-15"><span>Face Pull</span></label>
-        </div>
-        <h4>ARMS</h4>
-        <div class="lower-extras-list">
-          <label class="acc-item custom"><input type="checkbox" data-full-body-extra="a" data-name="Barbell Curl" data-sets="3 x 10-12"><span>Barbell Curl</span></label>
-          <label class="acc-item custom"><input type="checkbox" data-full-body-extra="a" data-name="Hammer Curl" data-sets="3 x 10-12"><span>Hammer Curl</span></label>
-          <label class="acc-item custom"><input type="checkbox" data-full-body-extra="a" data-name="Triceps Pressdown" data-sets="3 x 10-12"><span>Triceps Pressdown</span></label>
-          <label class="acc-item custom"><input type="checkbox" data-full-body-extra="a" data-name="Overhead Triceps Extension" data-sets="3 x 10-12"><span>Overhead Triceps Extension</span></label>
-        </div>
-        <h4>LOWER</h4>
-        <div class="lower-extras-list">
-          <label class="acc-item custom"><input type="checkbox" data-full-body-extra="a" data-name="Bulgarian Split Squat" data-sets="3 x 8-12/leg"><span>Bulgarian Split Squat</span></label>
-          <label class="acc-item custom"><input type="checkbox" data-full-body-extra="a" data-name="Single-Leg RDL" data-sets="3 x 8-12/leg"><span>Single-Leg RDL</span></label>
-          <label class="acc-item custom"><input type="checkbox" data-full-body-extra="a" data-name="Leg Press" data-sets="3 x 12"><span>Leg Press</span></label>
-          <label class="acc-item custom"><input type="checkbox" data-full-body-extra="a" data-name="Leg Curl" data-sets="3 x 12"><span>Leg Curl</span></label>
-          <label class="acc-item custom"><input type="checkbox" data-full-body-extra="a" data-name="Hip Thrust" data-sets="3 x 12"><span>Hip Thrust</span></label>
-        </div>
-        <h4>ABS</h4>
-        <div class="lower-extras-list">
-          <label class="acc-item custom"><input type="checkbox" data-full-body-extra="a" data-name="Dead Bug" data-sets="3 x 12/side"><span>Dead Bug</span></label>
-          <label class="acc-item custom"><input type="checkbox" data-full-body-extra="a" data-name="Plank" data-sets="3 x 30-60 sec"><span>Plank</span></label>
-        </div>
-        <h4>CALVES</h4>
-        <div class="lower-extras-list">
-          <label class="acc-item custom"><input type="checkbox" data-full-body-extra="a" data-name="Standing Calf Raise" data-sets="3 x 12"><span>Standing Calf Raise</span></label>
-        </div>
+        <label class="lf-weeks">Length
+          <select class="field" id="lf-weeks"><option value="4">4 weeks</option><option value="6">6 weeks</option><option value="8" selected>8 weeks</option><option value="12">12 weeks</option></select>
+        </label>
       </div>
-      <div id="upper-lower-lower-panel" class="accessory-group" style="display:none;">
-        <div class="weeks-note" style="margin-bottom:10px;">Pick one lower accessory for each lower day.</div>
-        <div class="day-variant-grid">
-          <label>LOWER A — SQUAT <select id="lower-a-variant"><option>Single-Leg RDL</option><option>Bulgarian Split Squat</option><option>RDL</option><option>Pause Squat</option><option>Reverse Lunge</option><option>Step-up</option></select></label>
-          <label>LOWER B — DEADLIFT <select id="lower-b-variant"><option>Bulgarian Split Squat</option><option>Single-Leg RDL</option><option>RDL</option><option>Pause Squat</option><option>Reverse Lunge</option><option>Step-up</option></select></label>
-        </div>
-        <div class="accessory-group">
-          <h4>OPTIONAL EXTRAS — ADDED TO BOTH LOWER DAYS</h4>
-          <div class="lower-extras-list">
-            <label class="acc-item custom"><input type="checkbox" data-lower-extra data-name="Bulgarian Split Squat" data-sets="3 x 8-12/leg"><span>Bulgarian Split Squat</span></label>
-            <label class="acc-item custom"><input type="checkbox" data-lower-extra data-name="Single-Leg RDL" data-sets="3 x 8-12/leg"><span>Single-Leg RDL</span></label>
-            <label class="acc-item custom"><input type="checkbox" data-lower-extra data-name="Leg Press" data-sets="3 x 12"><span>Leg Press</span></label>
-            <label class="acc-item custom"><input type="checkbox" data-lower-extra data-name="Standing Calf Raise" data-sets="3 x 12"><span>Standing Calf Raise</span></label>
-            <label class="acc-item custom"><input type="checkbox" data-lower-extra data-name="Leg Curl" data-sets="3 x 12"><span>Leg Curl</span></label>
-            <label class="acc-item custom"><input type="checkbox" data-lower-extra data-name="Hip Thrust" data-sets="3 x 12"><span>Hip Thrust</span></label>
-            <label class="acc-item custom"><input type="checkbox" data-lower-extra data-name="Dead Bug" data-sets="3 x 12/side"><span>Dead Bug</span></label>
-            <label class="acc-item custom"><input type="checkbox" data-lower-extra data-name="Plank" data-sets="3 x 30-60 sec"><span>Plank</span></label>
-          </div>
-        </div>
+      <p class="weeks-note">Use a weight you can lift for 5 clean reps with a couple left in the tank. Starting light is fine: the program adds weight fast.</p>
+      <div class="lf-weights" id="lf-weights">
+        <label data-lift="squat">Squat<input type="number" class="field" id="lf-squat" value="135" step="2.5" min="0"></label>
+        <label data-lift="bench">Bench press<input type="number" class="field" id="lf-bench" value="115" step="2.5" min="0"></label>
+        <label data-lift="deadlift">Deadlift<input type="number" class="field" id="lf-deadlift" value="185" step="2.5" min="0"></label>
+        <label data-lift="ohp">Overhead press<input type="number" class="field" id="lf-ohp" value="75" step="2.5" min="0"></label>
+        <label data-lift="row">Barbell row<input type="number" class="field" id="lf-row" value="95" step="2.5" min="0"></label>
+      </div>
+      <div class="lf-suggest">
+        <button type="button" id="lf-suggest" class="seg-btn seg-btn-ghost">Fill from my bodyweight</button>
+        <span class="weeks-note" id="lf-suggest-note"></span>
       </div>
     </div>
+
+    <h2 class="section-title">3 · YOUR PLAN</h2>
     <div class="card">
-      <h3 id="upper-addons-heading">Day B — Deadlift</h3>
-      <div id="full-body-day-b-panel" class="accessory-group">
-        <h4>SELECT DAY B ACCESSORIES</h4>
-        <h4>PULL</h4>
-        <div class="lower-extras-list">
-          <label class="acc-item book"><input type="checkbox" data-full-body-extra="b" data-name="Barbell Row" data-sets="2 x 6-8"><span>Barbell Row</span></label>
-          <label class="acc-item book"><input type="checkbox" data-full-body-extra="b" data-name="Chest-Supported Row" data-sets="2 x 6-8"><span>Chest-Supported Row</span></label>
-          <label class="acc-item book"><input type="checkbox" data-full-body-extra="b" data-name="One-Arm Dumbbell Row" data-sets="2 x 8-12/side"><span>One-Arm Dumbbell Row</span></label>
-          <label class="acc-item book"><input type="checkbox" data-full-body-extra="b" data-name="Pull-over" data-sets="2 x 8-10"><span>Pull-over</span></label>
-        </div>
-        <h4>PUSH</h4>
-        <div class="lower-extras-list">
-          <label class="acc-item book"><input type="checkbox" data-full-body-extra="b" data-name="Incline Press" data-sets="2 x 6-8"><span>Incline Press</span></label>
-          <label class="acc-item book"><input type="checkbox" data-full-body-extra="b" data-name="Close-Grip Bench Press" data-sets="2 x 6-8"><span>Close-Grip Bench Press</span></label>
-          <label class="acc-item book"><input type="checkbox" data-full-body-extra="b" data-name="Dips (weighted)" data-sets="2 x 6-8"><span>Dips (weighted)</span></label>
-          <label class="acc-item book"><input type="checkbox" data-full-body-extra="b" data-name="Dumbbell Bench Press" data-sets="2 x 8-12"><span>Dumbbell Bench Press</span></label>
-        </div>
-        <h4>SHOULDERS</h4>
-        <div class="lower-extras-list">
-          <label class="acc-item custom"><input type="checkbox" data-full-body-extra="b" data-name="Dumbbell Lateral Raise" data-sets="3 x 12-15"><span>Dumbbell Lateral Raise</span></label>
-          <label class="acc-item custom"><input type="checkbox" data-full-body-extra="b" data-name="Rear Delt Fly" data-sets="3 x 12-15"><span>Rear Delt Fly</span></label>
-          <label class="acc-item custom"><input type="checkbox" data-full-body-extra="b" data-name="Face Pull" data-sets="3 x 12-15"><span>Face Pull</span></label>
-        </div>
-        <h4>ARMS</h4>
-        <div class="lower-extras-list">
-          <label class="acc-item custom"><input type="checkbox" data-full-body-extra="b" data-name="Barbell Curl" data-sets="3 x 10-12"><span>Barbell Curl</span></label>
-          <label class="acc-item custom"><input type="checkbox" data-full-body-extra="b" data-name="Hammer Curl" data-sets="3 x 10-12"><span>Hammer Curl</span></label>
-          <label class="acc-item custom"><input type="checkbox" data-full-body-extra="b" data-name="Triceps Pressdown" data-sets="3 x 10-12"><span>Triceps Pressdown</span></label>
-          <label class="acc-item custom"><input type="checkbox" data-full-body-extra="b" data-name="Overhead Triceps Extension" data-sets="3 x 10-12"><span>Overhead Triceps Extension</span></label>
-        </div>
-        <h4>LOWER</h4>
-        <div class="lower-extras-list">
-          <label class="acc-item custom"><input type="checkbox" data-full-body-extra="b" data-name="Bulgarian Split Squat" data-sets="3 x 8-12/leg"><span>Bulgarian Split Squat</span></label>
-          <label class="acc-item custom"><input type="checkbox" data-full-body-extra="b" data-name="Single-Leg RDL" data-sets="3 x 8-12/leg"><span>Single-Leg RDL</span></label>
-          <label class="acc-item custom"><input type="checkbox" data-full-body-extra="b" data-name="Leg Press" data-sets="3 x 12"><span>Leg Press</span></label>
-          <label class="acc-item custom"><input type="checkbox" data-full-body-extra="b" data-name="Leg Curl" data-sets="3 x 12"><span>Leg Curl</span></label>
-          <label class="acc-item custom"><input type="checkbox" data-full-body-extra="b" data-name="Hip Thrust" data-sets="3 x 12"><span>Hip Thrust</span></label>
-        </div>
-        <h4>ABS</h4>
-        <div class="lower-extras-list">
-          <label class="acc-item custom"><input type="checkbox" data-full-body-extra="b" data-name="Dead Bug" data-sets="3 x 12/side"><span>Dead Bug</span></label>
-          <label class="acc-item custom"><input type="checkbox" data-full-body-extra="b" data-name="Plank" data-sets="3 x 30-60 sec"><span>Plank</span></label>
-        </div>
-        <h4>CALVES</h4>
-        <div class="lower-extras-list">
-          <label class="acc-item custom"><input type="checkbox" data-full-body-extra="b" data-name="Standing Calf Raise" data-sets="3 x 12"><span>Standing Calf Raise</span></label>
-        </div>
+      <div class="lf-plan-head">
+        <div class="weeks-note" id="lf-schedule"></div>
+        <div class="mp-pills lf-week-pills" id="lf-week-pills" role="radiogroup" aria-label="Week to preview" data-no-persist></div>
       </div>
-      <div id="upper-lower-upper-panel" class="accessory-group" style="display:none;">
-        <h4>UPPER DAY FOCUS (PICK ONE — APPLIES TO BOTH UPPER DAYS)</h4>
-        <div class="mode-toggle" id="upper-focus" style="gap:10px;">
-          <button data-mode="shoulders" style="padding:10px 16px;font-size:13px;">Shoulders</button>
-          <button data-mode="chestback" class="active" style="padding:10px 16px;font-size:13px;">Chest &amp; Back</button>
-          <button data-mode="arms" style="padding:10px 16px;font-size:13px;">Arms</button>
-        </div>
-        <div class="weeks-note" id="upper-focus-note" style="margin-top:10px;"></div>
-        <div class="day-variant-grid" id="chestback-choices">
-          <label>UPPER A PULL <select id="upper-a-pull">
-            <option>Barbell Row</option>
-            <option>Chest-Supported Row</option>
-            <option>One-Arm Dumbbell Row</option>
-            <option>Pull-over</option>
-          </select></label>
-          <label>UPPER A PUSH <select id="upper-a-push">
-            <option>Incline Press</option>
-            <option>Close-Grip Bench Press</option>
-            <option>Dips (weighted)</option>
-          </select></label>
-          <label>UPPER B PULL <select id="upper-b-pull">
-            <option>Barbell Row</option>
-            <option>Chest-Supported Row</option>
-            <option>One-Arm Dumbbell Row</option>
-            <option>Pull-over</option>
-          </select></label>
-          <label>UPPER B PUSH <select id="upper-b-push">
-            <option>Incline Press</option>
-            <option>Close-Grip Bench Press</option>
-            <option>Dips (weighted)</option>
-          </select></label>
-        </div>
-        <div class="day-variant-grid" id="shoulders-choices" style="display:none;">
-          <label>UPPER A LATERAL DELT <select id="upper-a-lateral"><option>Dumbbell Lateral Raise</option><option>Cable Lateral Raise</option><option>Machine Lateral Raise</option></select></label>
-          <label>UPPER A REAR DELT <select id="upper-a-rear-delt"><option>Rear Delt Fly</option><option>Face Pull</option><option>Reverse Pec Deck</option></select></label>
-          <label>UPPER B LATERAL DELT <select id="upper-b-lateral"><option>Dumbbell Lateral Raise</option><option>Cable Lateral Raise</option><option>Machine Lateral Raise</option></select></label>
-          <label>UPPER B REAR DELT <select id="upper-b-rear-delt"><option>Rear Delt Fly</option><option>Face Pull</option><option>Reverse Pec Deck</option></select></label>
-        </div>
-        <div class="day-variant-grid" id="arms-choices" style="display:none;">
-          <label>UPPER A BICEPS <select id="upper-a-biceps"><option>Barbell Curl</option><option>Incline Dumbbell Curl</option><option>Hammer Curl</option></select></label>
-          <label>UPPER A TRICEPS <select id="upper-a-triceps"><option>Triceps Pressdown</option><option>Overhead Triceps Extension</option><option>Skull Crusher</option></select></label>
-          <label>UPPER B BICEPS <select id="upper-b-biceps"><option>Barbell Curl</option><option>Incline Dumbbell Curl</option><option>Hammer Curl</option></select></label>
-          <label>UPPER B TRICEPS <select id="upper-b-triceps"><option>Triceps Pressdown</option><option>Overhead Triceps Extension</option><option>Skull Crusher</option></select></label>
-        </div>
+      <div class="lf-days-grid" id="lf-plan"></div>
+      <div class="mp-actions lf-actions">
+        <button type="button" id="lf-pdf" class="seg-btn">Download workout log (PDF)</button>
+        <button type="button" id="lf-xlsx" class="seg-btn seg-btn-ghost">Download spreadsheet</button>
+        <span class="weeks-note" id="lf-status" style="margin:0;"></span>
       </div>
     </div>
-  </div>
 
-  <!-- ============ SECTION 2: DAILY WORK ============ -->
-  <div class="section-banner">
-    <span class="num">2</span><span class="title">DAILY WORK — THE BODYWEIGHT LAYER</span>
-    <div class="sub">The book's "Section Two: Bodyweight Training." Runs six days a week, independent of which lifting day it is — Sunday is off, never taken to failure, always a little more than last week.</div>
-  </div>
+    <div class="rules lf-rules" id="lf-rules"></div>
 
-  <h2 class="section-title">METHOD</h2>
-  <div class="card">
-    <div class="mode-toggle" id="daily-method" style="gap:10px;">
-      <button data-mode="fm" class="active" style="padding:10px 16px;font-size:13px;">The Frequency Method (FM)</button>
-      <button data-mode="ladder" style="padding:10px 16px;font-size:13px;">The Ladder Method</button>
-      <button data-mode="twm" style="padding:10px 16px;font-size:13px;">The Total Work Method</button>
+    <h2 class="section-title">EXPLORE MORE PROGRAMS</h2>
+    <p class="weeks-note">Once the plan above stops working, or if you want something different, these are well-known programs worth a look. Search a name to find the full write-up.</p>
+    <div class="card mp-controls lf-filters" data-no-persist>
+      <div class="mp-control"><span class="mp-control-label">Level</span><div class="mp-pills" data-filter="level">
+        <label><input type="radio" class="sr-only" name="lf-f-level" value="" checked><span>Any</span></label>
+        <label><input type="radio" class="sr-only" name="lf-f-level" value="Beginner"><span>Beginner</span></label>
+        <label><input type="radio" class="sr-only" name="lf-f-level" value="Intermediate"><span>Intermediate</span></label>
+        <label><input type="radio" class="sr-only" name="lf-f-level" value="Advanced"><span>Advanced</span></label></div></div>
+      <div class="mp-control"><span class="mp-control-label">Days a week</span><div class="mp-pills" data-filter="days">
+        <label><input type="radio" class="sr-only" name="lf-f-days" value="" checked><span>Any</span></label>
+        <label><input type="radio" class="sr-only" name="lf-f-days" value="2-3"><span>2–3</span></label>
+        <label><input type="radio" class="sr-only" name="lf-f-days" value="4"><span>4</span></label>
+        <label><input type="radio" class="sr-only" name="lf-f-days" value="5-6"><span>5–6</span></label></div></div>
+      <div class="mp-control"><span class="mp-control-label">Goal</span><div class="mp-pills" data-filter="goal">
+        <label><input type="radio" class="sr-only" name="lf-f-goal" value="" checked><span>Any</span></label>
+        <label><input type="radio" class="sr-only" name="lf-f-goal" value="Strength"><span>Strength</span></label>
+        <label><input type="radio" class="sr-only" name="lf-f-goal" value="Size"><span>Muscle size</span></label>
+        <label><input type="radio" class="sr-only" name="lf-f-goal" value="Both"><span>Both</span></label>
+        <label><input type="radio" class="sr-only" name="lf-f-goal" value="General"><span>General fitness</span></label></div></div>
     </div>
-    <div class="weeks-note" id="daily-method-note" style="margin-top:12px;">
-      Multiple easy sets spread throughout the day, never to failure, one full day off per week. Add a set or a rep once the last rep of every set still feels easy.
-    </div>
-    <div class="small-field" id="fm-set-control">
-      <label for="fm-sets">Sets per day</label>
-      <select id="fm-sets">
-        <option value="4">4 sets</option>
-        <option value="5">5 sets</option>
-        <option value="6">6 sets</option>
-      </select>
-    </div>
-  </div>
-
-  <h2 class="section-title">MOVEMENTS</h2>
-  <div class="card">
-    <div class="acc-item book"><input type="checkbox" data-daily="pullups" checked><div>Chin-ups / Pull-ups<div class="meta">Book's primary daily movement</div></div>
-      <div class="num-field daily-reps"><span data-daily-rep-label>REPS / SET × 4</span><input type="number" data-daily-reps="pullups" value="4" min="1" step="1"></div>
-    </div>
-    <div class="acc-item book"><input type="checkbox" data-daily="pushups" checked><div>Push-ups<div class="meta">Commonly paired with chins in the book's own sample weeks</div></div>
-      <div class="num-field daily-reps"><span data-daily-rep-label>REPS / SET × 4</span><input type="number" data-daily-reps="pushups" value="10" min="1" step="1"></div>
-    </div>
-    <div class="acc-item book"><input type="checkbox" data-daily="dips"><div>Dips<div class="meta">Same three methods apply</div></div>
-      <div class="num-field daily-reps"><span data-daily-rep-label>REPS / SET × 4</span><input type="number" data-daily-reps="dips" value="5" min="1" step="1"></div>
-    </div>
-    <div class="acc-item book"><input type="checkbox" data-daily="squats"><div>Bodyweight Squats<div class="meta">Daily squat pattern work</div></div>
-      <div class="num-field daily-reps"><span data-daily-rep-label>REPS / SET × 4</span><input type="number" data-daily-reps="squats" value="10" min="1" step="1"></div>
-    </div>
-    <div class="acc-item book"><input type="checkbox" data-daily="situps"><div>Sit-ups<div class="meta">From the book's Total Work Method example</div></div>
-      <div class="num-field daily-reps"><span data-daily-rep-label>REPS / SET × 4</span><input type="number" data-daily-reps="situps" value="10" min="1" step="1"></div>
-    </div>
-    <div class="weeks-note" style="margin-top:10px;">Total Work Method: pick a challenging-but-doable daily rep total per movement (the book's own example: 70 push-ups, 80 sit-ups, 30 burpees, 10 dead-hang chins) and chip away at it across the day, staying shy of failure on every set. Increase the total once it stops feeling hard.</div>
-  </div>
-
-  <!-- ============ SECTION 3: CONDITIONING ============ -->
-  <div class="section-banner">
-    <span class="num">3</span><span class="title">CONDITIONING — CARDIO</span>
-    <div class="sub">Sections Three &amp; Four of the book: High Intensity Conditioning and Low Intensity Conditioning. Optional layers on top of the first two.</div>
-  </div>
-
-  <div class="grid2">
-    <div class="card">
-      <h3>High Intensity Conditioning</h3>
-      <div class="small-field" style="margin-top:0;">
-        <input type="checkbox" id="hic-enable" checked>
-        <label for="hic-enable">Include high intensity sessions</label>
-      </div>
-      <div class="lift-row">
-        <label class="name">Sessions / week</label>
-        <div class="num-field"><span>COUNT</span><input type="number" id="hic-count" value="2" min="0" max="4" step="1"></div>
-      </div>
-      <div class="weeks-note">The book's "10-minute rule": keep these short and brutally intense — 10 minutes is about the ceiling. Default placement: right after a lifting day, plus one standalone session (e.g. the weekend).</div>
-    </div>
-    <div class="card">
-      <h3>Low Intensity Conditioning</h3>
-      <div class="small-field" style="margin-top:0;">
-        <input type="checkbox" id="lic-enable" checked>
-        <label for="lic-enable">Include fasted walking</label>
-      </div>
-      <div class="lift-row">
-        <label class="name">Days / week</label>
-        <div class="num-field"><span>COUNT</span><input type="number" id="lic-days" value="5" min="0" max="7" step="1"></div>
-        <div class="num-field"><span>MINUTES</span><input type="number" id="lic-minutes" value="25" min="5" max="90" step="5"></div>
-      </div>
-      <div class="weeks-note">The book's preferred low-intensity tool: fasted walking, done often. Its value comes from frequency, not intensity — it's the least "sexy" layer but effective for fat loss.</div>
-    </div>
-  </div>
-
-  <div class="grid2">
-    <div class="card">
-      <h3>The 20-Minute Aerobic Solution</h3>
-      <div class="small-field" style="margin-top:0;">
-        <input type="checkbox" id="tmas-enable">
-        <label for="tmas-enable">Include this protocol (borrowed from Bill Phillips)</label>
-      </div>
-      <div class="lift-row">
-        <label class="name">Sessions / week</label>
-        <div class="num-field"><span>COUNT</span><input type="number" id="tmas-days" value="2" min="1" max="7" step="1"></div>
-      </div>
-      <div class="weeks-note">A 20-minute RPE-ladder interval session on any cardio machine — effort climbs 5→9 in waves, capped with an all-out minute 19.</div>
-    </div>
-    <div class="card">
-      <h3>Villain Challenge 1</h3>
-      <div class="small-field" style="margin-top:0;">
-        <input type="checkbox" id="vc1-enable">
-        <label for="vc1-enable">Train toward 100 burpees in 5 minutes</label>
-      </div>
-      <div class="lift-row">
-        <label class="name">Current progression</label>
-        <div class="num-field"><span>STAGE</span><select id="vc1-stage">
-          <option value="start">3 x 10 in 30 sec/set</option>
-          <option value="three-sets">3 sets, build to 30 reps in 90 sec</option>
-          <option value="two-sets">2 x 50 in 2:30/set</option>
-          <option value="single-set">1 x 100 in 5:00</option>
-        </select></div>
-      </div>
-      <div class="weeks-note">Train six days per week. Start with 3 sets of 10 in 30 seconds; add 1-2 reps only after making the target time. Add three seconds for each added rep and reduce rest toward one minute. At 3 x 30 in 90 seconds, move to 2 sets; at 2 x 50 in 2:30, move to a single 100-rep set.</div>
-    </div>
-    <div class="card">
-      <h3>Ruck Marching (Bonus Layer)</h3>
-      <div class="small-field" style="margin-top:0;">
-        <input type="checkbox" id="ruck-enable">
-        <label for="ruck-enable">Include ruck marching</label>
-      </div>
-      <div class="lift-row">
-        <label class="name">Load / Duration</label>
-        <div class="num-field"><span>LB</span><input type="number" id="ruck-weight" value="35" step="5"></div>
-        <div class="num-field"><span>MIN</span><input type="number" id="ruck-minutes" value="45" step="5"></div>
-        <div class="num-field"><span>DAYS / WEEK</span><input type="number" id="ruck-days" value="1" min="1" max="2" step="1"></div>
-      </div>
-      <div class="weeks-note">Book's advice: start light (≤35 lb) and short, progress distance/speed before load, work up to 45-60 min several days/week.</div>
-    </div>
-    <div class="card">
-      <h3>Daily Steps</h3>
-      <div class="small-field" style="margin-top:0;">
-        <input type="checkbox" id="steps-enable">
-        <label for="steps-enable">Include daily step target</label>
-      </div>
-      <div class="lift-row">
-        <label class="name">Minimum steps / day</label>
-        <div class="num-field"><span>STEPS</span><input type="number" id="steps-target" value="10000" min="10000" step="500"></div>
-      </div>
-      <div class="weeks-note">A simple daily movement target. Keep the minimum at 10,000 steps and use walking to make up the difference.</div>
-    </div>
-  </div>
-
-  <h2 class="section-title">SCHEDULE</h2>
-  <div class="card">
-    <div class="weeks-note" id="schedule-note">3 sessions/week: Press+Squat, Bench+Deadlift, Press+Squat — then Bench and Press swap places the following week, exactly as laid out in the book. Weights are projected assuming you hit every prescribed rep — if you reset on a lift mid-plan, cross out the rest of that lift's projected numbers and restart from 90% by hand using the rule above.</div>
-  </div>
-
-  <div class="footer-bar">
-    <div style="text-align:center;width:100%;">
-      <div class="export-actions">
-        <button id="generate" class="export-button">Generate 4-Week PDF</button>
-        <button id="generate-excel" class="export-button" type="button">Generate Excel Doc</button>
-      </div>
-      <div id="status"></div>
-      <a class="repo-link" href="https://github.com/mpbunce/First-Principles-Fitness" target="_blank" rel="noopener noreferrer">View source on GitHub</a>
-    </div>
-  </div>
-
+    <div class="lf-dir" id="lf-dir"></div>
   </section>
 
 </div>
@@ -754,8 +419,7 @@
 <script src="js/meal-plan.js"></script>
 <script src="js/food-list.js"></script>
 <script src="js/build-day.js"></script>
-<script src="js/gslp-builder.js"></script>
-<script src="js/starting-weights.js"></script>
+<script src="js/lifting.js"></script>
 <script src="js/persist.js"></script>
 </body>
 </html>
