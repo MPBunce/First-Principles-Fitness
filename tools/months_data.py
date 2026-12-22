@@ -1,9 +1,13 @@
-# A sample month (4 weeks) for every program in programs_data.py.
+# A sample month (4 weeks), or the whole program where it has a set length, for every program in programs_data.py.
 # Each entry: MONTHS[name] = dict(note=..., weeks=[(label, [(day, [(exercise, sets, weight)])])])
 # weight None means the sets text carries its own weights (lb) and spans both columns.
 # The numbers are for a made-up example lifter and assume every set goes to plan.
 
 MONTHS = {}
+
+# Programs with a set length, shown from start to finish.
+FULL_LENGTH = {'GZCL Jacked & Tan 2.0', 'Building the Monolith', 'Easy Strength (Dan John)', 'Tactical Barbell',
+               'Juggernaut Method', 'Candito 6-Week Strength', 'Smolov Jr'}
 
 PICK = 'your pick'
 BW = 'bodyweight'
@@ -52,14 +56,13 @@ BASIS = {
 
 
 def month(name, note, weeks, labels=None, basis='1RM'):
-    assert len(weeks) == 4, name
     weeks = [[(d, [annotate(*r) for r in rows]) for d, rows in w] for w in weeks]
     loaded = any('%' in s or (w and '%' in w) for wk in weeks for _, rows in wk for _, s, w in rows)
     if basis == '1RM':
         note = note.replace(' ' + EXAMPLE, '').replace(EXAMPLE + ' ', '')
     if loaded:
         note = f'{note} {BASIS[basis]}'
-    labels = labels or [''] * 4
+    labels = labels or [''] * len(weeks)
     MONTHS[name] = dict(note=note, weeks=[
         (f'Week {i + 1}' + (f': {l}' if l else ''), w) for i, (l, w) in enumerate(zip(labels, weeks))])
 
@@ -427,8 +430,8 @@ def _madcow():
 
 def _jacked_and_tan():
     weeks = []
-    for w, (rm, pct) in enumerate(((10, .75), (8, .80), (6, .85), (4, .90))):
-        t2 = (10, 9, 8, 7)[w]
+    for w, (rm, pct) in enumerate(((10, .75), (8, .80), (6, .85), (4, .90), (2, .95), (1, 1.0))):
+        t2 = (10, 9, 8, 7, 6, 6)[w]
 
         def day(k, v, lift2):
             top = MAX[k] * pct
@@ -438,30 +441,39 @@ def _jacked_and_tan():
                     ('Accessories (T3)', '3–4 x 10–15', PICK)]
         weeks.append([('Mon · Day 1', day('squat', 'Front squat', PICK)), ('Tue · Day 2', day('bench', 'Incline press', PICK)),
                       ('Thu · Day 3', day('deadlift', 'Romanian deadlift', PICK)), ('Fri · Day 4', day('ohp', 'Close-grip bench', PICK))])
-    month('GZCL Jacked & Tan 2.0', 'Weeks 1–4 of 12. ' + EXAMPLE + ' Rep-max weights are estimates; in practice you work up until the set is hard.',
-          weeks, ['10RM', '8RM', '6RM', '4RM'])
+    # Block two: straight sets off the maxes from block one, then a test week.
+    for sets, reps, pct in ((5, 6, .725), (5, 5, .775), (5, 3, .825), (4, 2, .875), (3, 1, .925), (0, 0, 0)):
+        def day2(k, v):
+            main = ((f'{NAMES[k]} (T1)', f'{sets} x {reps}', at(MAX[k], pct)) if sets
+                    else (f'{NAMES[k]} (T1)', 'work up to a new max', 'best that day'))
+            rest = [(f'{v} (T2)', '3 x 8', PICK), ('Accessories (T3)', '3–4 x 10–15', PICK)] if sets else []
+            return [main] + rest
+        weeks.append([('Mon · Day 1', day2('squat', 'Front squat')), ('Tue · Day 2', day2('bench', 'Incline press')),
+                      ('Thu · Day 3', day2('deadlift', 'Romanian deadlift')), ('Fri · Day 4', day2('ohp', 'Close-grip bench'))])
+    month('GZCL Jacked & Tan 2.0', 'All 12 weeks. ' + EXAMPLE + ' Rep-max weights are estimates; in practice you work up until the set is hard. Block two is a representative layout.',
+          weeks, ['10RM', '8RM', '6RM', '4RM', '2RM', '1RM'] + [f'block two, {x}' for x in ('sixes', 'fives', 'triples', 'doubles', 'singles', 'test')])
 
 
 def _monolith():
-    waves = [(70, 80, 90), (65, 75, 85), (75, 85, 95), (70, 80, 90)]
+    waves = [(70, 80, 90), (65, 75, 85), (75, 85, 95)] * 2
     weeks = []
     for w, (a, b, c) in enumerate(waves):
-        t = {k: rnd(v * .85) + (JUMP[k] if w == 3 else 0) for k, v in MAX.items()}
+        t = {k: rnd(v * .85) + (JUMP[k] if w >= 3 else 0) for k, v in MAX.items()}
         five = lambda k: ramp(t[k], [(a, 5), (b, 5), (c, 5), (c, 5), (c, 5)])
         weeks.append([
             ('Mon', [('Squat', five('squat'), None), ('Overhead press', five('ohp'), None), ('Chin-ups', '100 reps total', BW),
                      ('Face pulls or pull-aparts', '100 reps', PICK)]),
             ('Wed', [('Deadlift', ramp(t['deadlift'], [(a, 5), (b, 5), (c, 5)]), None), ('Bench press', five('bench'), None),
                      ('Dips', '100–200 reps total', BW), ('Rows and shrugs', '5 x 10–20', PICK)]),
-            ('Fri', [('Squat', ramp(t['squat'], [(a, 5), (b, 5), (c, 5)]), None), ('Squat, one long set', '1 x 20', at(t['squat'], (.45, .5, .55, .6)[w])),
+            ('Fri', [('Squat', ramp(t['squat'], [(a, 5), (b, 5), (c, 5)]), None), ('Squat, one long set', '1 x 20', at(t['squat'], (.45, .5, .55, .6, .65, .7)[w])),
                      ('Overhead press', five('ohp'), None), ('Chin-ups', '100 reps total', BW), ('Shrugs, face pulls, curls', 'high reps', PICK)]),
         ])
-    month('Building the Monolith', 'Weeks 1–4 of 6. ' + EXAMPLE + ' Training max is 85% of each; the order of the percentage waves is simplified.', weeks, basis='TM')
+    month('Building the Monolith', 'All 6 weeks. ' + EXAMPLE + ' Training max is 85% of each; the order of the percentage waves is simplified.', weeks, basis='TM')
 
 
 def _easy_strength():
     weeks = []
-    for w in range(4):
+    for w in range(8):
         days = []
         for i, d in enumerate(('Mon', 'Tue', 'Wed', 'Thu', 'Fri')):
             reps = '5-3-2' if i == 2 else '2 x 5'
@@ -470,23 +482,23 @@ def _easy_strength():
                 ('Bench press', reps, lb(105 + add)), ('Pull-ups', reps, BW), ('Deadlift', '2 x 5', lb(165 + add * 2)),
                 ('Goblet squat', '2 x 5', lb(50 + add)), ('Ab wheel', '1 x 10', BW)]))
         weeks.append(days)
-    month('Easy Strength (Dan John)', 'Sessions 1–20 of 40. The weights stay easy and only creep up when they feel light.', weeks)
+    month('Easy Strength (Dan John)', 'All 40 sessions. The weights stay easy and only creep up when they feel light.', weeks)
 
 
 def _tactical():
     weeks = []
-    for w, (pct, sets) in enumerate(((.70, '5 x 5'), (.80, '5 x 5'), (.90, '4 x 3'), (.75, '5 x 5'))):
+    for w, (pct, sets) in enumerate(((.70, '5 x 5'), (.80, '5 x 5'), (.90, '4 x 3'), (.75, '5 x 5'), (.85, '5 x 3'), (.95, '3 x 1–2'))):
         days = []
         for i, d in enumerate(('Mon', 'Wed', 'Fri')):
             rows = [('Squat', sets, at(MAX['squat'], pct)), ('Bench press', sets, at(MAX['bench'], pct)),
                     ('Weighted pull-ups', sets, f'+{lb(45 * pct)} added')]
             if i == 2:
-                rows.append(('Deadlift', '1 x 3' if w == 2 else '1 x 5', at(MAX['deadlift'], pct)))
+                rows.append(('Deadlift', {2: '1 x 3', 4: '1 x 3', 5: '1 x 1–2'}.get(w, '1 x 5'), at(MAX['deadlift'], pct)))
             days.append((f'{d} · Strength', rows))
         days.append(('Tue, Thu, Sat · Conditioning', [('Easy run or ruck', '30–60 minutes', BW), ('Intervals or hills', '1 day a week', BW)]))
         weeks.append(days)
-    month('Tactical Barbell', 'Weeks 1–4 of a 6-week block, using a three-lift strength cluster. ' + EXAMPLE, weeks,
-          ['70%', '80%', '90%', '75%'])
+    month('Tactical Barbell', 'One full 6-week block, using a three-lift strength cluster. ' + EXAMPLE, weeks,
+          ['70%', '80%', '90%', '75%', '85%', '95%'])
 
 
 def _sbs():
@@ -506,18 +518,26 @@ def _sbs():
 
 
 def _juggernaut():
-    plan = [
-        ('accumulation', [(60, 10), (60, 10), (60, 10), (60, 10), (60, '10+')]),
-        ('intensification', [(55, 5), (62.5, 5), (67.5, 8), (67.5, 8), (67.5, '8+')]),
-        ('realization', [(50, 5), (60, 3), (70, 1), (75, 'max reps')]),
-        ('deload', [(40, 5), (50, 5), (60, 5)]),
+    deload = [(40, 5), (50, 5), (60, 5)]
+    waves = [
+        ('10s', [(60, 10)] * 4 + [(60, '10+')], [(55, 5), (62.5, 5), (67.5, 8), (67.5, 8), (67.5, '8+')],
+         [(50, 5), (60, 3), (70, 1), (75, 'max reps')]),
+        ('8s', [(65, 8)] * 4 + [(65, '8+')], [(60, 3), (67.5, 3), (72.5, 6), (72.5, 6), (72.5, '6+')],
+         [(50, 5), (60, 3), (70, 2), (75, 1), (80, 'max reps')]),
+        ('5s', [(70, 5)] * 5 + [(70, '5+')], [(65, 2), (72.5, 2), (77.5, 4), (77.5, 4), (77.5, '4+')],
+         [(50, 5), (60, 3), (70, 2), (75, 1), (80, 1), (85, 'max reps')]),
+        ('3s', [(75, 3)] * 6 + [(75, '3+')], [(70, 1), (77.5, 1), (82.5, 2), (82.5, 2), (82.5, '2+')],
+         [(50, 5), (60, 3), (70, 2), (75, 1), (80, 1), (85, 1), (90, 'max reps')]),
     ]
     extras = dict(squat='legs, back', bench='upper back, triceps', deadlift='hamstrings, core', ohp='shoulders, upper back')
-    weeks = [[(d, [(NAMES[k], ramp(tm(k), sets), None), (f'Accessories: {extras[k]}', '2–4 exercises', PICK)])
-              for d, k in (('Mon · Day 1', 'squat'), ('Tue · Day 2', 'bench'), ('Thu · Day 3', 'deadlift'), ('Fri · Day 4', 'ohp'))]
-             for _, sets in plan]
-    month('Juggernaut Method', 'The first of four waves (10s), weeks 1–4 of 16. ' + 'Training max is 90% of each.',
-          weeks, [n for n, _ in plan], basis='TM')
+    weeks, labels = [], []
+    for n, (wave, acc, inten, real) in enumerate(waves):
+        for phase, sets in (('accumulation', acc), ('intensification', inten), ('realization', real), ('deload', deload)):
+            weeks.append([(d, [(NAMES[k], ramp(tm(k) + JUMP[k] * n, sets), None), (f'Accessories: {extras[k]}', '2–4 exercises', PICK)])
+                          for d, k in (('Mon · Day 1', 'squat'), ('Tue · Day 2', 'bench'), ('Thu · Day 3', 'deadlift'), ('Fri · Day 4', 'ohp'))])
+            labels.append(f'{wave} {phase}')
+    month('Juggernaut Method', 'All four waves, 16 weeks. Training max starts at 90% of each and goes up after every wave; in practice your realization reps set the jump.',
+          weeks, labels, basis='TM')
 
 
 def _candito():
@@ -526,6 +546,7 @@ def _candito():
         ('hypertrophy', ('5 x 8', .725), ('3 x 8', .70), ('4 x 8', .75)),
         ('linear max overload', ('3 x 4–6', .85), ('3 x 3–6', .85), ('3 x 4–6', .825)),
         ('heavy acclimation', ('3 x 3', .90), ('2 x 2', .90), ('3 x 2–4', .875)),
+        ('intense strength', ('1 x 1–4', .975), ('1 x 1–4', .975), ('3 x 1–4', .95)),
     ]
     weeks = []
     for _, sq, dl, bp in plan:
@@ -534,8 +555,10 @@ def _candito():
         upper = [row('Bench press', 'bench', bp), ('Rows or pull-ups', '4 x 8', PICK), ('Optional accessories', '2–3 sets', PICK)]
         lower = [row('Squat', 'squat', sq), row('Deadlift', 'deadlift', dl), ('Optional accessories', '2–3 sets', PICK)]
         weeks.append([('Mon · Lower', lower), ('Tue · Upper', upper), ('Thu · Lower', lower), ('Fri · Upper', upper)])
-    month('Candito 6-Week Strength', 'Weeks 1–4 of 6, simplified to show how the work gets heavier. The published sheet sets each day separately. ' + EXAMPLE,
-          weeks, [p[0] for p in plan])
+    test = lambda name: [(name, 'work up to a new max', 'best that day')]
+    weeks.append([('Mon · Test squat', test('Squat')), ('Wed · Test bench', test('Bench press')), ('Fri · Test deadlift', test('Deadlift'))])
+    month('Candito 6-Week Strength', 'All 6 weeks, simplified to show how the work gets heavier. The published sheet sets each day separately. ' + EXAMPLE,
+          weeks, [p[0] for p in plan] + ['max test, or deload'])
 
 
 def _smolov():

@@ -7,7 +7,7 @@ import html, os, re, sys
 
 sys.path.insert(0, os.path.dirname(__file__))
 from programs_data import PROGRAMS  # noqa: E402
-from months_data import MONTHS  # noqa: E402
+from months_data import MONTHS, FULL_LENGTH  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, 'programs')
@@ -114,7 +114,7 @@ def page(p):
   <p class="weeks-note">{e(p["schedule"])}</p>
   <div class="lf-days-grid pg-week">{week}</div>
 
-  <h2 class="section-title">A SAMPLE MONTH</h2>
+  <h2 class="section-title">{"THE WHOLE PROGRAM" if p["name"] in FULL_LENGTH else "A SAMPLE MONTH"}</h2>
   <p class="weeks-note">{e(m["note"])} This is an example, not your prescription: start from your own weights.</p>
   {month_html(m)}
 
