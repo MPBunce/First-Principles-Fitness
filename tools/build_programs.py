@@ -115,7 +115,7 @@ def page(p):
   <div class="lf-days-grid pg-week">{week}</div>
 
   <h2 class="section-title">{"THE WHOLE PROGRAM" if p["name"] in FULL_LENGTH else "A SAMPLE MONTH"}</h2>
-  <p class="weeks-note">{e(m["note"])} This is an example, not your prescription: start from your own weights.</p>
+  <p class="weeks-note">{e(m["note"])} This is an example, not your prescription: start from your own weights. Accessory picks are typical choices; swap in what suits you.</p>
   {month_html(m)}
 
   <h2 class="section-title">HOW YOU PROGRESS</h2>

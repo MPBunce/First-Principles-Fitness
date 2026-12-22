@@ -55,8 +55,78 @@ BASIS = {
 }
 
 
+# Named picks for the lines a program leaves open. They are typical choices, not the author's list.
+def _moves(sets, *names):
+    return [(n, sets) for n in names]
+
+
+PUSH = _moves('3 x 10–12', 'Dumbbell bench press', 'Triceps pressdown', 'Lateral raise')
+LEGS = _moves('3 x 10–12', 'Leg press', 'Leg curl', 'Hanging leg raise')
+PULL = _moves('3 x 10–12', 'Lat pulldown', 'Dumbbell row', 'Face pull')
+
+# Keyed by the placeholder's name.
+NAMED = {
+    'Arm work': _moves('3 x 10–12', 'Barbell curl', 'Triceps pressdown'),
+    'Triceps + lateral raise': _moves('3 x 8–12', 'Triceps pressdown', 'Overhead triceps extension') + _moves('3 x 15–20', 'Lateral raise'),
+    'Triceps and biceps': _moves(None, 'Triceps pressdown', 'Dumbbell curl'),
+    'Ab work': _moves('3 x 10–15', 'Hanging knee raise', 'Cable crunch'),
+    'Core: anti-extension': _moves(None, 'Plank or ab wheel (anti-extension)'),
+    'Core: anti-rotation': _moves(None, 'Pallof press (anti-rotation)'),
+    'Core: extension': _moves(None, 'Arch hold or reverse hyper'),
+    'Rows and shrugs': _moves('5 x 10–20', 'Dumbbell row', 'Barbell shrug'),
+    'Shrugs, face pulls, curls': _moves('3 x 15–20', 'Dumbbell shrug', 'Face pull', 'Barbell curl'),
+    'Accessories: chest, arms, back': _moves('3 x 8–12', 'Dumbbell bench press', 'Dumbbell row', 'Barbell curl', 'Triceps pressdown'),
+    'Accessories: legs, abs': _moves('3 x 10–12', 'Leg press', 'Leg curl', 'Standing calf raise', 'Hanging leg raise'),
+    'Accessories: shoulders, chest': _moves('3 x 10–15', 'Lateral raise', 'Rear delt fly', 'Cable fly'),
+    'Accessories: back, abs': _moves('3 x 8–12', 'Lat pulldown', 'Seated cable row', 'Cable crunch'),
+    'Accessories: arms, chest': _moves('3 x 10–12', 'Incline dumbbell press', 'EZ-bar curl', 'Skull crusher'),
+    'Accessories: legs, back': _moves('3 x 8–12', 'Leg press', 'Leg curl', 'Barbell row'),
+    'Accessories: upper back, triceps': _moves('3 x 10–12', 'Dumbbell row', 'Face pull', 'Triceps pressdown'),
+    'Accessories: hamstrings, core': _moves('3 x 8–12', 'Romanian deadlift', 'Leg curl', 'Plank (30–60 sec)'),
+    'Accessories: shoulders, upper back': _moves('3 x 10–15', 'Lateral raise', 'Lat pulldown', 'Rear delt fly'),
+    'Hamstrings, glutes, back': _moves('4 x 8–12', 'Glute-ham raise', 'Romanian deadlift', 'Lat pulldown'),
+    'Triceps, upper back, shoulders': _moves('4 x 8–12', 'Skull crusher', 'Barbell row', 'Lateral raise'),
+    'Triceps and upper back': _moves('4 x 10–12', 'Triceps pressdown', 'Dumbbell row', 'Face pull'),
+    'Rows or pull-ups': _moves(None, 'Barbell row'),
+}
+
+
+def _by_day(ex, rows):
+    """Open-ended lines whose picks depend on what else is trained that day."""
+    main = rows[0][0].lower()
+    lower = 'squat' in main or 'deadlift' in main
+    if ex == 'Assistance: push, pull, legs/core':
+        return _moves('50–100 reps', 'Dips', 'Chin-ups', 'Leg raises' if 'squat' in main else 'Lunges')
+    if ex == 'Accessories (T3)':
+        return LEGS if lower else (PUSH if 'bench' in main else PULL)
+    if ex == 'Accessories':
+        if 'speed' in main:
+            return _moves('3 x 10–12', 'Glute-ham raise', 'Reverse hyper', 'Cable crunch')
+        return LEGS if 'squat' in main else (PUSH if 'bench' in main else PULL)
+    if ex == 'Optional accessories':
+        names = ('Leg curl', 'Hanging leg raise') if lower else ('Dumbbell curl', 'Triceps pressdown')
+        return _moves('3 x 10–12', *[n + ' (optional)' for n in names])
+    return None
+
+
+def name_accessories(rows, label):
+    out = []
+    for ex, sets, weight in rows:
+        picks = NAMED.get(ex) or _by_day(ex, rows)
+        if not picks:
+            out.append((ex, sets, weight))
+            continue
+        for name, own in picks:
+            own = own or sets
+            if 'deload' in label:
+                own = '2' + own[1:]
+            out.append((name, own, weight))
+    return out
+
+
 def month(name, note, weeks, labels=None, basis='1RM'):
-    weeks = [[(d, [annotate(*r) for r in rows]) for d, rows in w] for w in weeks]
+    labels = labels or [''] * len(weeks)
+    weeks = [[(d, [annotate(*r) for r in name_accessories(rows, label)]) for d, rows in w] for label, w in zip(labels, weeks)]
     loaded = any('%' in s or (w and '%' in w) for wk in weeks for _, rows in wk for _, s, w in rows)
     if basis == '1RM':
         note = note.replace(' ' + EXAMPLE, '').replace(EXAMPLE + ' ', '')
