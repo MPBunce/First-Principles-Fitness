@@ -761,6 +761,15 @@ input[type=number], select.field, input.field, .num-field select, .duration-cont
 .pg-week{margin-top:12px;grid-template-columns:repeat(auto-fill,minmax(380px,1fr));}
 @media (max-width:720px){ .pg-week{grid-template-columns:1fr;} }
 .pg-table td.lf-sets{width:45%;white-space:normal;text-align:right;}
+.pg-wk{margin-top:10px;}
+.pg-wk summary{cursor:pointer;font-weight:700;color:var(--chalk);padding:10px 14px;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius-sm);}
+.pg-wk summary:hover{border-color:var(--rust);}
+.pg-wk .pg-week{margin-top:8px;align-items:start;}
+.pg-mtable td:first-child{width:42%;}
+.pg-mtable td.lf-sets{width:33%;white-space:normal;}
+.pg-mtable td.lf-w{width:25%;white-space:normal;}
+.pg-mtable td.pg-ramp{color:var(--chalk);font-variant-numeric:tabular-nums;}
+.pg-ramp span{display:inline-block;white-space:nowrap;margin:0 4px 4px 0;padding:2px 7px;background:var(--sage-soft);border-radius:6px;font-size:12.5px;}
 .pg-procon{margin-top:22px;}
 .pg-good h3{color:var(--rust);}
 .pg-watch h3{color:#8a4b22;}

@@ -269,11 +269,11 @@ PROGRAMS = [
     about='nSuns 5/3/1 LP is a high-volume program built on 5/3/1 ideas, created on Reddit. Each day has a main lift with nine sets, including a heavy single for as many reps as you can, and a secondary lift with eight sets. How many reps you get on that heavy set decides how much weight you add next week.',
     who=['Late beginners and early intermediates', 'People who love volume and fast progress', 'Lifters who can recover well'],
     week=[
-      ('Monday', [('Bench press', '9 sets, including a 1+ AMRAP'), ('Overhead press', '8 sets'), ('Accessories', 'chest, arms, back')]),
+      ('Monday', [('Bench press', '9 sets'), ('Overhead press', '8 sets'), ('Accessories', 'chest, arms, back')]),
       ('Tuesday', [('Squat', '9 sets, including a 1+ AMRAP'), ('Sumo deadlift', '8 sets'), ('Accessories', 'legs, abs')]),
       ('Wednesday', [('Overhead press', '9 sets'), ('Incline bench press', '8 sets'), ('Accessories', 'shoulders, chest')]),
       ('Thursday', [('Deadlift', '9 sets, including a 1+ AMRAP'), ('Front squat', '8 sets'), ('Accessories', 'back, abs')]),
-      ('Friday', [('Bench press', '9 sets'), ('Close-grip bench press', '8 sets'), ('Accessories', 'arms, chest')]),
+      ('Friday', [('Bench press', '9 sets, including a 1+ AMRAP'), ('Close-grip bench press', '8 sets'), ('Accessories', 'arms, chest')]),
     ],
     schedule='Comes in 4, 5 and 6 day versions. The 5-day version is shown.',
     progression=['Each week, increase the training max based on reps from the 1+ set: 0–1 reps no change, 2–3 reps about 5 lb, 4–5 reps 5–10 lb, more than 5 reps 10–15 lb.', 'Weights are percentages of a training max.', 'If you miss the 1+ set entirely, lower the training max.'],

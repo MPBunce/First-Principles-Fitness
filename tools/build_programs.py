@@ -7,10 +7,11 @@ import html, os, re, sys
 
 sys.path.insert(0, os.path.dirname(__file__))
 from programs_data import PROGRAMS  # noqa: E402
+from months_data import MONTHS  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, 'programs')
-ASSET_V = '20261213d'  # keep in step with index.html so browsers fetch fresh CSS
+ASSET_V = '20261222a'  # keep in step with index.html so browsers fetch fresh CSS
 
 GOAL_LABEL = {'Strength': 'Strength', 'Size': 'Muscle size', 'Both': 'Strength + size', 'General': 'General fitness'}
 e = lambda s: html.escape(s, quote=True)
@@ -27,6 +28,23 @@ def days_text(d):
 
 
 BY_NAME = {p['name']: p for p in PROGRAMS}
+
+
+def month_row(ex, sets, weight):
+    if weight is None:  # the sets text carries its own weights
+        chips = ''.join(f'<span>{e(s)}</span>' for s in sets.removesuffix(' (lb)').split(' · '))
+        return f'<tr><td>{e(ex)}</td><td class="pg-ramp" colspan="2">{chips}</td></tr>'
+    return f'<tr><td>{e(ex)}</td><td class="lf-sets">{e(sets)}</td><td class="lf-w">{e(weight)}</td></tr>'
+
+
+def month_html(m):
+    return ''.join(
+        f'<details class="pg-wk"{" open" if i == 0 else ""}><summary>{e(label)}</summary><div class="lf-days-grid pg-week">' +
+        ''.join('<div class="lf-day"><div class="lf-day-head"><span class="lf-day-name">' + e(day) + '</span></div>'
+                '<table class="lf-table pg-mtable"><tbody>' + ''.join(month_row(*r) for r in rows) + '</tbody></table></div>'
+                for day, rows in days) +
+        '</div></details>'
+        for i, (label, days) in enumerate(m['weeks']))
 
 
 def page(p):
@@ -46,6 +64,7 @@ def page(p):
         onsite = (f'<div class="pg-onsite"><b>Want something similar, already set up?</b> Our lifting tab builds a full '
                   f'week-by-week plan for <b>{e(p["onsite"])}</b> with every weight worked out. '
                   f'<a href="../index.html#lifting">Open the lifting tab →</a></div>')
+    m = MONTHS[p['name']]
     desc = e(p['summary'])
     return f'''<!DOCTYPE html>
 <html lang="en">
@@ -94,6 +113,10 @@ def page(p):
   <h2 class="section-title">A TYPICAL WEEK</h2>
   <p class="weeks-note">{e(p["schedule"])}</p>
   <div class="lf-days-grid pg-week">{week}</div>
+
+  <h2 class="section-title">A SAMPLE MONTH</h2>
+  <p class="weeks-note">{e(m["note"])} This is an example, not your prescription: start from your own weights.</p>
+  {month_html(m)}
 
   <h2 class="section-title">HOW YOU PROGRESS</h2>
   <div class="card pg-text">{li(p["progression"])}</div>
